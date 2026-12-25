@@ -1,0 +1,45 @@
+# Maven build output
+target/
+**/target/
+
+# Java compiled files
+*.class
+*.jar
+*.war
+*.ear
+
+# Log files
+*.log
+logs/
+**/logs/
+
+# IDE-specific files and directories
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+
+# Environment and secret files
+.env
+.env.*
+*.env
+secrets.*
+*.secret
+*.credentials
+
+# Local application configuration with credentials
+application.yml
+application.yaml
+application-*.yml
+application-*.yaml
+**/application.yml
+**/application.yaml
+**/application-*.yml
+**/application-*.yaml
+
+# Operating system temporary files
+.DS_Store
+Thumbs.db
