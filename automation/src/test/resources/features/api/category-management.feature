@@ -37,6 +37,12 @@ Feature: Category Management API
     And the category list response should be successful
     And all category results should belong to parent "Indoor"
 
+  @CAT-API-020
+  Scenario: Admin sorts categories by parent name ascending
+    Given the Category Management API is available
+    When the admin requests categories sorted by parent name ascending for CAT-API-020
+    Then categories should be sorted by parent name ascending with ID tie-breaks
+
   @CAT-API-021 @category-fixture
   Scenario: Admin creates a main category
     Given the Category Management API is available

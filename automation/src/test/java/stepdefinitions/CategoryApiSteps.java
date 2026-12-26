@@ -1,6 +1,8 @@
 package stepdefinitions;
 
 import api.CategoryApiClient;
+import com.fasterxml.jackson.databind.JsonNode;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -10,8 +12,12 @@ import io.restassured.response.Response;
 import org.junit.Assert;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 public class CategoryApiSteps {
     private CategoryApiClient apiClient;
@@ -21,6 +27,14 @@ public class CategoryApiSteps {
     private Long fixtureCategoryId;
     private Long filterParentId;
     private final List<Long> fixtureCreatedIds = new ArrayList<>();
+    private final List<Category020> category020Expected = new ArrayList<>();
+    private final List<Long> category020CreatedIds = new ArrayList<>();
+    private Scenario category020Scenario;
+
+    @Before("@CAT-API-020")
+    public void captureCategory020Scenario(Scenario scenario) {
+        category020Scenario = scenario;
+    }
 
     @Given("the Category Management API is available")
     public void theCategoryManagementApiIsAvailable() {
@@ -31,6 +45,132 @@ public class CategoryApiSteps {
     public void theAdminRequestsTheCategoryList() {
         response = apiClient.getCategoryList();
     }
+
+    @When("the admin requests categories sorted by parent name ascending for CAT-API-020")
+    public void requestParentSortedCategories() {
+        Response baseline = apiClient.getCategoryList(Map.of("size", 100));
+        Assert.assertEquals(200, baseline.statusCode());
+
+        Set<String> existingNames = new HashSet<>();
+        List<String> names = baseline.jsonPath().getList("data.content.name", String.class);
+        names.forEach(name -> existingNames.add(name.toLowerCase(Locale.ROOT)));
+
+        String[] fixtureNames = {"Indoor", "Outdoor", "Cactus", "Ferns", "Flowers", "Shrub"};
+        if (fixtureNamesAlreadyExist(existingNames, fixtureNames)) {
+            fixtureNames = uniqueCategory020Names(existingNames);
+        }
+
+        Category020 indoor = createCategory020(fixtureNames[0], null, null);
+        Category020 outdoor = createCategory020(fixtureNames[1], null, null);
+        Category020 cactus = createCategory020(fixtureNames[2], indoor.id(), indoor.name());
+        Category020 ferns = createCategory020(fixtureNames[3], indoor.id(), indoor.name());
+        Category020 flowers = createCategory020(fixtureNames[4], outdoor.id(), outdoor.name());
+        Category020 shrub = createCategory020(fixtureNames[5], outdoor.id(), outdoor.name());
+        category020Expected.clear();
+        category020Expected.addAll(List.of(indoor, outdoor, cactus, ferns, flowers, shrub));
+
+        response = apiClient.getCategoryList(Map.of(
+                "sortBy", "parent",
+                "sortDir", "asc",
+                "size", 100));
+    }
+
+    @Then("categories should be sorted by parent name ascending with ID tie-breaks")
+    public void categoriesSortedByParentNameAndId() {
+        Assert.assertEquals(200, requireResponse().statusCode());
+        Assert.assertTrue(requireResponse().jsonPath().getBoolean("success"));
+
+        JsonNode content = requireResponse().as(JsonNode.class)
+                .required("data").required("content");
+        Assert.assertTrue("Category content should be an array.", content.isArray());
+
+        List<Category020> actual = new ArrayList<>();
+        for (JsonNode category : content) {
+            JsonNode parent = category.get("parentName");
+            actual.add(new Category020(
+                    category.required("id").longValue(),
+                    category.required("name").textValue(),
+                    parent == null || parent.isNull() ? null : parent.textValue()));
+        }
+
+        for (int index = 1; index < actual.size(); index++) {
+            assertCategory020Order(actual.get(index - 1), actual.get(index));
+        }
+        category020Scenario.log("Actual category order: " + category020Order(actual));
+
+        Set<Long> createdIds = Set.copyOf(category020CreatedIds);
+        List<Category020> actualFixtures = actual.stream()
+                .filter(category -> createdIds.contains(category.id()))
+                .toList();
+        category020Scenario.log("Expected fixture order: " + category020Order(category020Expected));
+        Assert.assertEquals("The six scenario categories should appear in the expected order.",
+                category020Expected, actualFixtures);
+    }
+
+    private String category020Order(List<Category020> categories) {
+        return String.join(", ", categories.stream()
+                .map(category -> category.parentName() == null
+                        ? category.name() + " (main)"
+                        : category.name() + " (" + category.parentName() + ")")
+                .toList());
+    }
+
+    private boolean fixtureNamesAlreadyExist(Set<String> existingNames, String[] fixtureNames) {
+        for (String name : fixtureNames) {
+            if (existingNames.contains(name.toLowerCase(Locale.ROOT))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String[] uniqueCategory020Names(Set<String> existingNames) {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            String suffix = UUID.randomUUID().toString().replace("-", "")
+                    .substring(0, 6).toUpperCase(Locale.ROOT);
+            String[] names = {
+                    "IN" + suffix, "OU" + suffix, "CA" + suffix,
+                    "FE" + suffix, "FL" + suffix, "SH" + suffix
+            };
+            if (!fixtureNamesAlreadyExist(existingNames, names)) {
+                return names;
+            }
+        }
+        throw new IllegalStateException("Could not generate unique CAT-API-020 category names.");
+    }
+
+    private Category020 createCategory020(String name, Long parentId, String parentName) {
+        Response created = apiClient.createCategory(name, parentId);
+        Assert.assertEquals("Could not create CAT-API-020 fixture category " + name,
+                201, created.statusCode());
+        Assert.assertTrue(created.jsonPath().getBoolean("success"));
+        long id = created.jsonPath().getLong("data.id");
+        category020CreatedIds.add(id);
+        Category020 category = new Category020(id, name, parentName);
+        category020Expected.add(category);
+        return category;
+    }
+
+    private void assertCategory020Order(Category020 previous, Category020 current) {
+        if (previous.parentName() == null) {
+            if (current.parentName() == null) {
+                Assert.assertTrue("Main categories should be ordered by ID ascending.",
+                        previous.id() <= current.id());
+            }
+            return;
+        }
+
+        Assert.assertNotNull("Main categories must appear before subcategories.", current.parentName());
+        int parentOrder = previous.parentName().compareToIgnoreCase(current.parentName());
+        Assert.assertTrue("Subcategories should be ordered by parent name ascending.",
+                parentOrder <= 0);
+        if (parentOrder == 0) {
+            Assert.assertTrue("Subcategories with the same parent should be ordered by ID ascending.",
+                    previous.id() <= current.id());
+        }
+    }
+
+    private record Category020(long id, String name, String parentName) {}
 
     @Given("a main category named {string} exists")
     public void mainCategoryExists(String name) {
@@ -288,5 +428,19 @@ public class CategoryApiSteps {
         fixtureCategoryId = null;
         filterParentId = null;
         fixtureCreatedIds.clear();
+    }
+
+    @After("@CAT-API-020")
+    public void cleanCategory020Fixture(Scenario scenario) {
+        for (int index = category020CreatedIds.size() - 1; index >= 0; index--) {
+            long id = category020CreatedIds.get(index);
+            Response deleted = apiClient.deleteCategory(id);
+            Assert.assertEquals("Could not clean CAT-API-020 category ID " + id,
+                    200, deleted.statusCode());
+            scenario.log("Cleaned CAT-API-020 category ID " + id);
+        }
+        category020CreatedIds.clear();
+        category020Expected.clear();
+        category020Scenario = null;
     }
 }
