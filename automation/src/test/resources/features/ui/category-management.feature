@@ -81,3 +81,11 @@ Feature: Category Management UI
     When the admin submits the Add Category form with name "AB"
     Then the category name validation message is "Category name must be between 3 and 10 characters"
     And the category count is unchanged
+
+  @CAT-UI-011 @ui @category-fixture
+  Scenario: Admin cannot create a duplicate main category
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin submits the Add Category form with name "Indoor"
+    Then the category name validation message is "Category name already exists"
+    And there should be exactly one main category named "Indoor"
