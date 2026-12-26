@@ -44,3 +44,11 @@ Feature: Category Management API
     Then the response status code should be 201
     And the category list response should be successful
 
+  @CAT-API-022 @category-fixture
+  Scenario: Admin creates Herbs under Indoor
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin creates subcategory "Herbs" under main category "Indoor"
+    Then the response status code should be 201
+    And the category list response should be successful
+
