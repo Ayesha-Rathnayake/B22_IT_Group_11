@@ -52,3 +52,10 @@ Feature: Category Management UI
     When the admin opens the Add Category form
     Then the Parent Category dropdown lists only main categories
     And the Parent Category dropdown includes "Indoor" and "Outdoor" but not "Cactus" or "Flower"
+
+  @CAT-UI-007 @ui
+  Scenario: Admin creates a main category without a parent
+    Given no category named "Garden" exists
+    When the admin creates main category "Garden" through the UI
+    Then the category creation message confirms success
+    And main category "Garden" is listed without a parent

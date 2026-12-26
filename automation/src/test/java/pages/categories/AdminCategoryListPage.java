@@ -6,6 +6,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 
@@ -29,6 +30,8 @@ public class AdminCategoryListPage {
             By.cssSelector("#pagination button[aria-label='Next page']");
     private static final By ADD_CATEGORY =
             By.cssSelector("[data-testid='add-category']");
+    private static final By PAGE_ALERT =
+            By.cssSelector("#page-alert .alert-text");
     private static final By EMPTY_RESULT =
             By.cssSelector("[data-testid='categories-empty']");
     private static final By SEARCH_BUTTON =
@@ -69,6 +72,31 @@ public class AdminCategoryListPage {
         return new Select(visible(By.id("parentId"))).getOptions().stream()
                 .map(WebElement::getText)
                 .toList();
+    }
+
+    public void submitCategory(String name, String parentName) {
+        WebElement nameInput = visible(By.id("name"));
+        nameInput.clear();
+        nameInput.sendKeys(name);
+        if (parentName != null) {
+            new Select(visible(By.id("parentId"))).selectByVisibleText(parentName);
+        }
+        wait.until(elementToBeClickable(By.id("save-button"))).click();
+        wait.until(browser ->
+                URI.create(browser.getCurrentUrl()).getPath().equals("/admin/categories"));
+        visible(PAGE_ALERT);
+    }
+
+    public String pageAlertMessage() {
+        return visible(PAGE_ALERT).getText();
+    }
+
+    public String parentNameForCategory(String name) {
+        return driver.findElements(CATEGORY_ROWS).stream()
+                .filter(row -> row.findElement(By.cssSelector(".category-name")).getText().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Category " + name + " is not visible."))
+                .findElement(By.cssSelector(".category-parent")).getText();
     }
 
     private void signIn() {
