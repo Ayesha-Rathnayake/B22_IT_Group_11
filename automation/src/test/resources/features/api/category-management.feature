@@ -73,3 +73,11 @@ Feature: Category Management API
     Then the response status code should be 201
     And the category list response should be successful
 
+  @CAT-API-026 @category-fixture
+  Scenario: Admin rejects a duplicate main category
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin creates main category "Indoor"
+    Then the duplicate response should be a conflict
+    And there should be exactly one main category named "Indoor"
+

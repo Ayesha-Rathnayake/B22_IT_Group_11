@@ -131,6 +131,28 @@ public class CategoryApiSteps {
         }
     }
 
+    @Then("there should be exactly one main category named {string}")
+    public void exactlyOneMainCategory(String name) {
+        Response list = apiClient.getCategoryList(Map.of("search", name, "size", 100));
+        Assert.assertEquals(200, list.statusCode());
+        List<String> names = list.jsonPath().getList("data.content.name", String.class);
+        List<Integer> parentIds = list.jsonPath().getList("data.content.parentId", Integer.class);
+        int count = 0;
+        for (int index = 0; index < names.size(); index++) {
+            Integer parentId = index < parentIds.size() ? parentIds.get(index) : null;
+            if (name.equalsIgnoreCase(names.get(index)) && parentId == null) {
+                count++;
+            }
+        }
+        Assert.assertEquals(1, count);
+    }
+
+    @Then("the duplicate response should be a conflict")
+    public void duplicateConflict() {
+        Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));
+        Assert.assertEquals(409, requireResponse().statusCode());
+    }
+
 
     @When("the admin searches categories with {string}")
     public void theAdminSearchesCategories(String search) {
