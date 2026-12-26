@@ -201,6 +201,21 @@ public class CategoryApiSteps {
                 names.stream().anyMatch(value -> name.equalsIgnoreCase(value)));
     }
 
+    @When("the admin deletes main category {string} with two subcategories")
+    public void deleteMainWithTwoSubcategories(String name) {
+        mainCategoryExists(name);
+        subcategoryExists("Roses", name);
+        subcategoryExists("Tools", name);
+        response = apiClient.deleteCategory(fixtureIndoorId);
+    }
+
+    @Then("the deletion conflict should report {string}")
+    public void deletionConflict(String message) {
+        Assert.assertEquals(409, requireResponse().statusCode());
+        Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));
+        Assert.assertEquals(message, requireResponse().jsonPath().getString("message"));
+    }
+
     @Then("the duplicate response should be a conflict")
     public void duplicateConflict() {
         Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));

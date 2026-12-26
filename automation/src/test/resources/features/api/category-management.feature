@@ -110,3 +110,9 @@ Feature: Category Management API
     Then the authorization response should be forbidden with success false
     And no category named "Client" should have been created
 
+  @CAT-API-029 @category-fixture
+  Scenario: Admin cannot delete a main category with two subcategories
+    Given the Category Management API is available
+    When the admin deletes main category "Garden" with two subcategories
+    Then the deletion conflict should report "Category cannot be deleted because it has 2 sub-categories."
+
