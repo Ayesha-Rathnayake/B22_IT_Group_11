@@ -122,6 +122,41 @@ public class CategoryUiSteps {
         Assert.assertEquals(expectedMessage, categoryList.emptyMessage());
     }
 
+    @When("the admin opens the Add Category form")
+    public void openAddCategoryForm() {
+        categoryList.openAddCategoryForm();
+    }
+
+    @Then("the Parent Category dropdown lists only main categories")
+    public void parentCategoryDropdownListsOnlyMainCategories() {
+        Response categories = apiClient.getCategoryList(Map.of("size", 100));
+        Assert.assertEquals(200, categories.statusCode());
+        List<String> names = categories.jsonPath()
+                .getList("data.content.name", String.class);
+        List<Integer> parentIds = categories.jsonPath()
+                .getList("data.content.parentId", Integer.class);
+        Set<String> expectedMainCategories = new HashSet<>();
+        for (int index = 0; index < names.size(); index++) {
+            if (parentIds.get(index) == null) {
+                expectedMainCategories.add(names.get(index));
+            }
+        }
+
+        Set<String> actualOptions = new HashSet<>(categoryList.parentCategoryOptions());
+        actualOptions.remove("None (main category)");
+        Assert.assertEquals(expectedMainCategories, actualOptions);
+    }
+
+    @Then("the Parent Category dropdown includes {string} and {string} but not {string} or {string}")
+    public void parentDropdownContainsMainCategoriesOnly(
+            String firstMain, String secondMain, String firstSubcategory, String secondSubcategory) {
+        List<String> options = categoryList.parentCategoryOptions();
+        Assert.assertTrue(options.contains(firstMain));
+        Assert.assertTrue(options.contains(secondMain));
+        Assert.assertFalse(options.contains(firstSubcategory));
+        Assert.assertFalse(options.contains(secondSubcategory));
+    }
+
     @When("the admin selects parent category {string} in the UI")
     public void filterCategoriesByParent(String parentName) {
         categoryList.filterCategoriesByParent(parentName);

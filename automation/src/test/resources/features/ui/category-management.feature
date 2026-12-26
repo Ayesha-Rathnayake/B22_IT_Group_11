@@ -41,3 +41,14 @@ Feature: Category Management UI
     When the admin opens the category list
     And the admin searches for category "zzzz"
     Then the category list shows the empty message "No category found"
+
+  @CAT-UI-006 @ui @category-fixture
+  Scenario: Admin parent dropdown contains only main categories
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    And a subcategory named "Cactus" exists under main category "Indoor"
+    And a subcategory named "Flower" exists under main category "Indoor"
+    And a main category named "Outdoor" exists
+    When the admin opens the Add Category form
+    Then the Parent Category dropdown lists only main categories
+    And the Parent Category dropdown includes "Indoor" and "Outdoor" but not "Cactus" or "Flower"

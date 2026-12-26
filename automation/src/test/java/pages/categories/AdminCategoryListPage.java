@@ -47,11 +47,7 @@ public class AdminCategoryListPage {
     }
 
     public void signInAndOpenCategoryList(Integer pageSize) {
-        driver.get(BASE_URL + "/admin/login");
-        visible(By.id("username")).sendKeys(ADMIN_USER);
-        visible(By.id("password")).sendKeys(ADMIN_PASSWORD);
-        wait.until(elementToBeClickable(By.id("login-submit"))).click();
-        wait.until(urlContains("/admin/dashboard"));
+        signIn();
 
         String path = "/admin/categories";
         if (pageSize != null) {
@@ -60,6 +56,27 @@ public class AdminCategoryListPage {
         driver.get(BASE_URL + path);
         visible(By.cssSelector("#categories-table"));
         waitForListResult();
+    }
+
+    public void openAddCategoryForm() {
+        signIn();
+        driver.get(BASE_URL + "/admin/categories/add");
+        visible(By.id("parentId"));
+        wait.until(browser -> browser.findElements(By.cssSelector("#parentId option")).size() > 1);
+    }
+
+    public List<String> parentCategoryOptions() {
+        return new Select(visible(By.id("parentId"))).getOptions().stream()
+                .map(WebElement::getText)
+                .toList();
+    }
+
+    private void signIn() {
+        driver.get(BASE_URL + "/admin/login");
+        visible(By.id("username")).sendKeys(ADMIN_USER);
+        visible(By.id("password")).sendKeys(ADMIN_PASSWORD);
+        wait.until(elementToBeClickable(By.id("login-submit"))).click();
+        wait.until(urlContains("/admin/dashboard"));
     }
 
     public int firstPageCategoryCount() {
