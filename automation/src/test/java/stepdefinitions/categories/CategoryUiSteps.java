@@ -10,6 +10,7 @@ import io.cucumber.java.Scenario;
 import io.restassured.response.Response;
 import org.junit.Assert;
 import pages.categories.AdminCategoryListPage;
+import pages.categories.AdminCategoryListPage.CategoryRow;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,6 +27,7 @@ public class CategoryUiSteps {
     private final AdminCategoryListPage categoryList =
             new AdminCategoryListPage(PlantBrowser.driver());
     private final List<Long> createdCategoryIds = new ArrayList<>();
+    private final Set<String> sortFixtureCategoryNames = new HashSet<>();
 
     @Given("more than 10 categories exist")
     public void ensureMoreThanTenCategoriesExist() {
@@ -118,6 +120,59 @@ public class CategoryUiSteps {
                 2, actualNames.size());
     }
 
+    @Given("categories with different parents and children exist for sorting")
+    public void createParentSortFixture() {
+        Response existing = apiClient.getCategoryList(Map.of("size", 100));
+        Assert.assertEquals(200, existing.statusCode());
+        Set<String> normalizedNames = new HashSet<>();
+        existing.jsonPath().<String>getList("data.content.name")
+                .forEach(name -> normalizedNames.add(name.toLowerCase(Locale.ROOT)));
+
+        String parentA = uniqueCategoryName(normalizedNames, "A");
+        String parentZ = uniqueCategoryName(normalizedNames, "Z");
+        long parentAId = createCategoryFixture(parentA, null);
+        long parentZId = createCategoryFixture(parentZ, null);
+        createCategoryFixture(uniqueCategoryName(normalizedNames, "C"), parentAId);
+        createCategoryFixture(uniqueCategoryName(normalizedNames, "D"), parentZId);
+    }
+
+    @When("the admin opens the category list with all rows")
+    public void openCategoryListWithAllRows() {
+        categoryList.signInAndOpenCategoryList(100);
+    }
+
+    @When("the admin sorts categories by parent descending in the UI")
+    public void sortCategoriesByParentDescending() {
+        categoryList.sortByParentDescending();
+    }
+
+    @Then("subcategories are sorted by parent descending and main categories are last")
+    public void subcategoriesAreSortedByParentDescendingAndMainCategoriesAreLast() {
+        List<CategoryRow> actual = categoryList.displayedCategories();
+        Set<String> actualNames = actual.stream().map(CategoryRow::name)
+                .collect(java.util.stream.Collectors.toSet());
+        Assert.assertTrue("The sorting fixtures should be visible in the category list.",
+                actualNames.containsAll(sortFixtureCategoryNames));
+        Assert.assertFalse("The category list should include subcategories.",
+                actual.stream().noneMatch(row -> row.parentName() != null));
+
+        boolean foundMainCategory = false;
+        String previousParent = null;
+        for (CategoryRow row : actual) {
+            if (row.parentName() == null) {
+                foundMainCategory = true;
+                continue;
+            }
+            Assert.assertFalse("Subcategories should appear before main categories.",
+                    foundMainCategory);
+            if (previousParent != null) {
+                Assert.assertTrue("Subcategories should be ordered by parent name descending.",
+                        previousParent.compareToIgnoreCase(row.parentName()) >= 0);
+            }
+            previousParent = row.parentName();
+        }
+    }
+
     @After("@CAT-UI-001")
     public void cleanUiFixture(Scenario scenario) {
         List<Long> failedCleanupIds = new ArrayList<>();
@@ -135,9 +190,41 @@ public class CategoryUiSteps {
                 failedCleanupIds.isEmpty());
     }
 
+    @After("@CAT-UI-004")
+    public void cleanParentSortFixture(Scenario scenario) {
+        List<Long> failedCleanupIds = new ArrayList<>();
+        for (int index = createdCategoryIds.size() - 1; index >= 0; index--) {
+            long id = createdCategoryIds.get(index);
+            Response deleted = apiClient.deleteCategory(id);
+            scenario.log("Deleted CAT-UI-004 fixture category " + id
+                    + " with HTTP " + deleted.statusCode());
+            if (deleted.statusCode() != 200) {
+                failedCleanupIds.add(id);
+            }
+        }
+        createdCategoryIds.clear();
+        Assert.assertTrue("Could not clean CAT-UI-004 fixture category IDs " + failedCleanupIds,
+                failedCleanupIds.isEmpty());
+    }
+
+    private long createCategoryFixture(String name, Long parentId) {
+        Response created = apiClient.createCategory(name, parentId);
+        Assert.assertEquals("Could not create category fixture " + name + ".",
+                201, created.statusCode());
+        Assert.assertTrue(created.jsonPath().getBoolean("success"));
+        long id = created.jsonPath().getLong("data.id");
+        createdCategoryIds.add(id);
+        sortFixtureCategoryNames.add(name);
+        return id;
+    }
+
     private String uniqueCategoryName(Set<String> normalizedNames) {
+        return uniqueCategoryName(normalizedNames, "UI");
+    }
+
+    private String uniqueCategoryName(Set<String> normalizedNames, String prefix) {
         for (int attempt = 0; attempt < 20; attempt++) {
-            String name = "UI" + UUID.randomUUID().toString()
+            String name = prefix + UUID.randomUUID().toString()
                     .replace("-", "").substring(0, 6).toUpperCase(Locale.ROOT);
             if (normalizedNames.add(name.toLowerCase(Locale.ROOT))) {
                 return name;

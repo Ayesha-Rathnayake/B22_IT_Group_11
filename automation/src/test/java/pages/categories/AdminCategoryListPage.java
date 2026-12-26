@@ -23,6 +23,8 @@ public class AdminCategoryListPage {
     private static final By CATEGORY_ROWS = By.cssSelector("#categories-body tr[data-id]");
     private static final By ID_SORT_HEADER =
             By.cssSelector("#categories-table th[data-sort='id']");
+    private static final By PARENT_SORT_HEADER =
+            By.cssSelector("#categories-table th[data-sort='parent'] .sort-link");
     private static final By NEXT_PAGE =
             By.cssSelector("#pagination button[aria-label='Next page']");
     private static final By ADD_CATEGORY =
@@ -41,13 +43,21 @@ public class AdminCategoryListPage {
     }
 
     public void signInAndOpenCategoryList() {
+        signInAndOpenCategoryList(null);
+    }
+
+    public void signInAndOpenCategoryList(Integer pageSize) {
         driver.get(BASE_URL + "/admin/login");
         visible(By.id("username")).sendKeys(ADMIN_USER);
         visible(By.id("password")).sendKeys(ADMIN_PASSWORD);
         wait.until(elementToBeClickable(By.id("login-submit"))).click();
         wait.until(urlContains("/admin/dashboard"));
 
-        driver.get(BASE_URL + "/admin/categories");
+        String path = "/admin/categories";
+        if (pageSize != null) {
+            path += "?size=" + pageSize;
+        }
+        driver.get(BASE_URL + path);
         visible(By.cssSelector("#categories-table"));
         waitForListResult();
     }
@@ -73,6 +83,15 @@ public class AdminCategoryListPage {
         waitForListResult();
     }
 
+    public void sortByParentDescending() {
+        clickParentSortHeader();
+        wait.until(attributeToBe(By.cssSelector("#categories-table th[data-sort='parent']"),
+                "aria-sort", "ascending"));
+        clickParentSortHeader();
+        wait.until(attributeToBe(By.cssSelector("#categories-table th[data-sort='parent']"),
+                "aria-sort", "descending"));
+    }
+
     public List<String> categoryNames() {
         return driver.findElements(CATEGORY_ROWS).stream()
                 .map(row -> row.findElement(By.cssSelector(".category-name")).getText())
@@ -83,6 +102,15 @@ public class AdminCategoryListPage {
         return driver.findElements(CATEGORY_ROWS).stream()
                 .map(row -> Long.parseLong(row.getAttribute("data-id")))
                 .toList();
+    }
+
+    public List<CategoryRow> displayedCategories() {
+        return driver.findElements(CATEGORY_ROWS).stream().map(row -> {
+            List<WebElement> cells = row.findElements(By.tagName("td"));
+            String parentName = cells.get(2).getText();
+            return new CategoryRow(cells.get(1).getText(),
+                    parentName.equals("—") ? null : parentName);
+        }).toList();
     }
 
     public String idSortOrder() {
@@ -118,4 +146,13 @@ public class AdminCategoryListPage {
         wait.until(browser -> !browser.findElements(CATEGORY_ROWS).isEmpty()
                 || !browser.findElements(EMPTY_RESULT).isEmpty());
     }
+
+    private void clickParentSortHeader() {
+        WebElement previousResult = wait.until(presenceOfElementLocated(CATEGORY_ROWS));
+        wait.until(elementToBeClickable(PARENT_SORT_HEADER)).click();
+        wait.until(stalenessOf(previousResult));
+        waitForListResult();
+    }
+
+    public record CategoryRow(String name, String parentName) {}
 }

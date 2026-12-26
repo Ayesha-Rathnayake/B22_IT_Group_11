@@ -27,3 +27,10 @@ Feature: Category Management UI
     When the admin opens the category list
     And the admin selects parent category "Indoor" in the UI
     Then only categories "Cactus" and "Flower" are displayed
+
+  @CAT-UI-004 @ui
+  Scenario: Admin sorts categories by parent descending
+    Given categories with different parents and children exist for sorting
+    When the admin opens the category list with all rows
+    And the admin sorts categories by parent descending in the UI
+    Then subcategories are sorted by parent descending and main categories are last
