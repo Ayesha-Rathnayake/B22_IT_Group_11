@@ -66,3 +66,10 @@ Feature: Category Management API
     Then the response status code should be 400
     And the validation response should report "Category name must be between 3 and 10 characters" for category name
 
+  @CAT-API-025 @category-fixture
+  Scenario: Admin creates an exactly ten-character category name
+    Given the Category Management API is available
+    When the admin creates category "Succulents"
+    Then the response status code should be 201
+    And the category list response should be successful
+
