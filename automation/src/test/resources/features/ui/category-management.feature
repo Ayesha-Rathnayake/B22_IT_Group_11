@@ -67,3 +67,10 @@ Feature: Category Management UI
     When the admin creates subcategory "Herbs" under "Indoor" through the UI
     Then the category creation message confirms success
     And subcategory "Herbs" is listed under parent "Indoor"
+
+  @CAT-UI-009 @ui
+  Scenario: Admin cannot submit a category without a name
+    Given the category count is recorded
+    When the admin submits the Add Category form with an empty name
+    Then the category name validation message is "Category name is required"
+    And the category count is unchanged

@@ -28,6 +28,7 @@ public class CategoryUiSteps {
             new AdminCategoryListPage(PlantBrowser.driver());
     private final List<Long> createdCategoryIds = new ArrayList<>();
     private final Set<String> sortFixtureCategoryNames = new HashSet<>();
+    private Integer categoryCountBeforeFormSubmission;
 
     @Given("more than 10 categories exist")
     public void ensureMoreThanTenCategoriesExist() {
@@ -75,6 +76,13 @@ public class CategoryUiSteps {
                 .getList("data.content.name", String.class);
         Assert.assertFalse("Category " + name + " already exists.",
                 existingNames.stream().anyMatch(name::equalsIgnoreCase));
+    }
+
+    @Given("the category count is recorded")
+    public void recordCategoryCount() {
+        Response categories = apiClient.getCategoryList(Map.of("size", 100));
+        Assert.assertEquals(200, categories.statusCode());
+        categoryCountBeforeFormSubmission = categories.jsonPath().getInt("data.totalElements");
     }
 
     @Given("a main category named {string} is available for the UI")
@@ -161,6 +169,12 @@ public class CategoryUiSteps {
         trackCreatedCategory(name, parentId);
     }
 
+    @When("the admin submits the Add Category form with an empty name")
+    public void submitAddCategoryFormWithEmptyName() {
+        categoryList.openAddCategoryForm();
+        categoryList.submitCategoryForm("", null);
+    }
+
     @Then("the Parent Category dropdown lists only main categories")
     public void parentCategoryDropdownListsOnlyMainCategories() {
         Response categories = apiClient.getCategoryList(Map.of("size", 100));
@@ -211,6 +225,21 @@ public class CategoryUiSteps {
         Assert.assertTrue("Expected subcategory " + name + " in the list.",
                 categoryList.categoryNames().contains(name));
         Assert.assertEquals(parentName, categoryList.parentNameForCategory(name));
+    }
+
+    @Then("the category name validation message is {string}")
+    public void categoryNameValidationMessageIs(String expectedMessage) {
+        Assert.assertEquals(expectedMessage, categoryList.categoryNameValidationMessage());
+    }
+
+    @Then("the category count is unchanged")
+    public void categoryCountIsUnchanged() {
+        Assert.assertNotNull("Record the category count before submitting the form.",
+                categoryCountBeforeFormSubmission);
+        Response categories = apiClient.getCategoryList(Map.of("size", 100));
+        Assert.assertEquals(200, categories.statusCode());
+        Assert.assertEquals(categoryCountBeforeFormSubmission.intValue(),
+                categories.jsonPath().getInt("data.totalElements"));
     }
 
     @When("the admin selects parent category {string} in the UI")

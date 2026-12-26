@@ -75,6 +75,13 @@ public class AdminCategoryListPage {
     }
 
     public void submitCategory(String name, String parentName) {
+        submitCategoryForm(name, parentName);
+        wait.until(browser ->
+                URI.create(browser.getCurrentUrl()).getPath().equals("/admin/categories"));
+        visible(PAGE_ALERT);
+    }
+
+    public void submitCategoryForm(String name, String parentName) {
         WebElement nameInput = visible(By.id("name"));
         nameInput.clear();
         nameInput.sendKeys(name);
@@ -82,13 +89,14 @@ public class AdminCategoryListPage {
             new Select(visible(By.id("parentId"))).selectByVisibleText(parentName);
         }
         wait.until(elementToBeClickable(By.id("save-button"))).click();
-        wait.until(browser ->
-                URI.create(browser.getCurrentUrl()).getPath().equals("/admin/categories"));
-        visible(PAGE_ALERT);
     }
 
     public String pageAlertMessage() {
         return visible(PAGE_ALERT).getText();
+    }
+
+    public String categoryNameValidationMessage() {
+        return visible(By.id("name-error")).getText();
     }
 
     public String parentNameForCategory(String name) {
