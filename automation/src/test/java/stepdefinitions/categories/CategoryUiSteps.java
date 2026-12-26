@@ -175,6 +175,12 @@ public class CategoryUiSteps {
         categoryList.submitCategoryForm("", null);
     }
 
+    @When("the admin submits the Add Category form with name {string}")
+    public void submitAddCategoryFormWithName(String name) {
+        categoryList.openAddCategoryForm();
+        categoryList.submitCategoryForm(name, null);
+    }
+
     @Then("the Parent Category dropdown lists only main categories")
     public void parentCategoryDropdownListsOnlyMainCategories() {
         Response categories = apiClient.getCategoryList(Map.of("size", 100));

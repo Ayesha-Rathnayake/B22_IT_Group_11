@@ -74,3 +74,10 @@ Feature: Category Management UI
     When the admin submits the Add Category form with an empty name
     Then the category name validation message is "Category name is required"
     And the category count is unchanged
+
+  @CAT-UI-010 @ui
+  Scenario: Admin cannot submit a two-character category name
+    Given the category count is recorded
+    When the admin submits the Add Category form with name "AB"
+    Then the category name validation message is "Category name must be between 3 and 10 characters"
+    And the category count is unchanged
