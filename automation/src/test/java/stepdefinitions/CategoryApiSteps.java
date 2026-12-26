@@ -179,6 +179,28 @@ public class CategoryApiSteps {
         Assert.assertEquals(1, count);
     }
 
+    @When("the client creates category {string}")
+    public void clientCreatesCategory(String name) {
+        response = apiClient.createCategoryAsClient(name, null);
+    }
+
+    @Then("the authorization response should be forbidden with success false")
+    public void forbiddenAuthorizationResponse() {
+        Assert.assertEquals(403, requireResponse().statusCode());
+        Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));
+        Assert.assertEquals("You do not have permission to access this resource",
+                requireResponse().jsonPath().getString("message"));
+    }
+
+    @Then("no category named {string} should have been created")
+    public void noCategoryCreated(String name) {
+        Response list = apiClient.getCategoryList(Map.of("search", name, "size", 100));
+        Assert.assertEquals(200, list.statusCode());
+        List<String> names = list.jsonPath().getList("data.content.name", String.class);
+        Assert.assertFalse("The unauthorized request created a category.",
+                names.stream().anyMatch(value -> name.equalsIgnoreCase(value)));
+    }
+
     @Then("the duplicate response should be a conflict")
     public void duplicateConflict() {
         Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));

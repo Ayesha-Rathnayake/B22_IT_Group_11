@@ -103,3 +103,10 @@ Feature: Category Management API
     Then the duplicate response should be a conflict
     And there should be exactly one main category named "Indoor"
 
+  @CAT-API-030
+  Scenario: Client cannot create a category through the admin endpoint
+    Given the Category Management API is available
+    When the client creates category "Client"
+    Then the authorization response should be forbidden with success false
+    And no category named "Client" should have been created
+
