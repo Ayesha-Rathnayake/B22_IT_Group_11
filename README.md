@@ -10,9 +10,7 @@ This repository is for a university group assignment to automate API and UI test
 - Members create pull requests from their feature branches into **develop** for review and integration.
 - After integration and validation, stable changes can be merged from **develop** into **main**.
 
-## Planned Project Structure
-
-> **Note:** The following structure is planned and has not yet been implemented.
+## Project Structure
 
 ```text
 B22_IT_Group_11/
@@ -29,6 +27,10 @@ B22_IT_Group_11/
 |           |   |-- utils/
 |           |-- resources/
 |               |-- features/
+|               |   |-- 225081H/
+|               |   |   |-- plant-catalog/
+|               |   |   |-- plant-details/
+|               |   |   |-- plant-stock/
 |               |   |-- ui/
 |               |   |-- api/
 |               |-- testdata/
@@ -39,7 +41,9 @@ B22_IT_Group_11/
 |-- .gitignore
 ```
 
-This structure is a future organization plan for the Maven automation project and its supporting documentation. It does not represent folders or files that have already been created.
+The Maven module is in `automation/`. Cucumber discovers feature files recursively, so each member can group UI and API scenarios under their own folder.
+
+For **225081H**, browse [Plant Catalog](automation/src/test/resources/features/225081H/plant-catalog/), [Plant Details](automation/src/test/resources/features/225081H/plant-details/) or [Plant Stock](automation/src/test/resources/features/225081H/plant-stock/). The corresponding [step definitions](automation/src/test/java/stepdefinitions/plants/) and [page objects](automation/src/test/java/pages/plants/) are grouped under `plants/`.
 
 ## Prerequisites
 
@@ -54,4 +58,12 @@ It is recommended to use a Git client or VS Code's built-in source-control tools
 
 ## Getting Started
 
-At this stage, only the repository documentation and ignore rules are in place. Maven project setup, test automation code, and test folders will be added in later work.
+Run the [225081H Plant Catalog and Plant Details suite](docs/225081H-plant-catalog.md) with Cucumber, Selenium and REST Assured. The guide includes the 33 case IDs, test data, results and screenshots.
+
+For the nine checks that work without the 15-plant dataset or inventory changes, start the training app on port 8080 and run from the repository root with Chrome installed.
+
+```sh
+mvn -f automation/pom.xml test "-Dcucumber.filter.tags=@225081H and not @seeded and not @writes"
+```
+
+Use the [isolated runner](automation/run-plant-catalog.sh) for the full suite. An unfiltered Maven run includes `@writes` scenarios and can create a permanent purchase in the configured store.
