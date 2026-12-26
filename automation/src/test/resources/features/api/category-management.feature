@@ -59,3 +59,10 @@ Feature: Category Management API
     Then the response status code should be 400
     And the validation response should report "Category name is required" for category name
 
+  @CAT-API-024
+  Scenario: Admin rejects a two-character category name
+    Given the Category Management API is available
+    When the admin creates category "AB"
+    Then the response status code should be 400
+    And the validation response should report "Category name must be between 3 and 10 characters" for category name
+

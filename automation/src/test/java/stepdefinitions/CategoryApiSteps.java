@@ -123,6 +123,14 @@ public class CategoryApiSteps {
                 requireResponse().jsonPath().getString("errors.name"));
     }
 
+    @When("the admin creates category {string}")
+    public void createCategoryDirectly(String name) {
+        response = apiClient.createCategory(name, null);
+        if (response.statusCode() == 201 && response.jsonPath().getBoolean("success")) {
+            fixtureCreatedIds.add(response.jsonPath().getLong("data.id"));
+        }
+    }
+
 
     @When("the admin searches categories with {string}")
     public void theAdminSearchesCategories(String search) {
