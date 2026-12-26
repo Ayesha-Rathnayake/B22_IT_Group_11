@@ -92,6 +92,24 @@ public class CategoryApiSteps {
         }
     }
 
+    @When("the admin creates main category {string}")
+    public void createMainCategory(String name) {
+        response = apiClient.createCategory(name, null);
+        if (response.statusCode() == 201 && response.jsonPath().getBoolean("success")) {
+            fixtureCreatedIds.add(response.jsonPath().getLong("data.id"));
+        }
+    }
+
+    @When("the admin creates subcategory {string} under main category {string}")
+    public void createSubcategory(String name, String parentName) {
+        mainCategoryExists(parentName);
+        response = apiClient.createCategory(name, fixtureIndoorId);
+        if (response.statusCode() == 201 && response.jsonPath().getBoolean("success")) {
+            fixtureCreatedIds.add(response.jsonPath().getLong("data.id"));
+        }
+    }
+
+
     @When("the admin searches categories with {string}")
     public void theAdminSearchesCategories(String search) {
         response = apiClient.getCategoryList(Map.of("search", search, "size", 100));

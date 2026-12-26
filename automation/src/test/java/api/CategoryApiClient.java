@@ -84,6 +84,27 @@ public final class CategoryApiClient {
         return adminRequest().delete(CATEGORY_LIST_PATH + "/{id}", id);
     }
 
+    public Response updateCategory(long id, String name, Long parentId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return adminRequest().contentType(ContentType.JSON).body(body)
+                .put(CATEGORY_LIST_PATH + "/{id}", id);
+    }
+
+    public Response createCategoryAsClient(String name, Long parentId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return RestAssured.given()
+                .baseUri(baseUrl)
+                .header("Authorization", "Bearer " + clientToken())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .body(body)
+                .post(CATEGORY_LIST_PATH);
+    }
+
     private RequestSpecification adminRequest() {
         return RestAssured.given()
                 .baseUri(baseUrl)

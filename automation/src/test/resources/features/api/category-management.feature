@@ -36,3 +36,11 @@ Feature: Category Management API
     Then the response status code should be 200
     And the category list response should be successful
     And all category results should belong to parent "Indoor"
+
+  @CAT-API-021 @category-fixture
+  Scenario: Admin creates a main category
+    Given the Category Management API is available
+    When the admin creates main category "Garden"
+    Then the response status code should be 201
+    And the category list response should be successful
+
