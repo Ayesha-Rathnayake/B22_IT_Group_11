@@ -107,6 +107,15 @@ public class CategoryUiSteps {
         createTrackedCategory(name, null);
     }
 
+    @Given("subcategory {string} is created under {string} as a deletion-blocked fixture")
+    public void createSubcategoryAsDeletionBlockedFixture(String name, String parentName) {
+        Long parentId = findCategoryId(parentName, null);
+        Assert.assertNotNull("Main category " + parentName + " must exist.", parentId);
+        Assert.assertNull("Subcategory " + name + " must not pre-exist under " + parentName + ".",
+                findCategoryId(name, parentId));
+        createTrackedCategory(name, parentId);
+    }
+
     @When("the admin opens the category list")
     public void openCategoryList() {
         categoryList.signInAndOpenCategoryList();
@@ -270,6 +279,24 @@ public class CategoryUiSteps {
         Assert.assertNotNull("Request deletion of the test category before confirming.",
                 pendingDeleteCategoryId);
         createdCategoryIds.remove(pendingDeleteCategoryId);
+    }
+
+    @Then("the category deletion is blocked with message {string}")
+    public void categoryDeletionIsBlockedWithMessage(String expectedMessage) {
+        Assert.assertEquals(expectedMessage, categoryList.pageAlertMessage());
+    }
+
+    @Then("category {string} and subcategory {string} remain listed")
+    public void categoryAndSubcategoryRemainListed(String parentName, String childName) {
+        categoryList.searchCategories(parentName);
+        Assert.assertTrue("The main category should remain after deletion is blocked.",
+                categoryList.categoryNames().contains(parentName));
+        Assert.assertEquals("—", categoryList.parentNameForCategory(parentName));
+
+        categoryList.searchCategories(childName);
+        Assert.assertTrue("The subcategory should remain after deletion is blocked.",
+                categoryList.categoryNames().contains(childName));
+        Assert.assertEquals(parentName, categoryList.parentNameForCategory(childName));
     }
 
     @Then("main category {string} is listed without a parent")
@@ -457,6 +484,11 @@ public class CategoryUiSteps {
     @After("@CAT-UI-014")
     public void cleanDeletedCategoryFixture(Scenario scenario) {
         cleanCreatedCategoryIds(scenario, "CAT-UI-014");
+    }
+
+    @After("@CAT-UI-015")
+    public void cleanDeletionBlockedFixture(Scenario scenario) {
+        cleanCreatedCategoryIds(scenario, "CAT-UI-015");
     }
 
     private void trackCreatedCategory(String name, Long parentId) {

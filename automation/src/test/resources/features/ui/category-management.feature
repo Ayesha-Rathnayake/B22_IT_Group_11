@@ -113,3 +113,15 @@ Feature: Category Management UI
     When the admin confirms the deletion
     Then the category deletion message is "Category deleted successfully"
     And the category list does not contain "Temporary"
+
+  @CAT-UI-015 @ui
+  Scenario: Admin cannot delete a category with a subcategory
+    Given no category named "Herbs" exists
+    And no category named "Basil" exists
+    And a main category named "Herbs" is created as a delete fixture
+    And subcategory "Basil" is created under "Herbs" as a deletion-blocked fixture
+    When the admin requests deletion of category "Herbs"
+    Then the deletion confirmation prompt is "Are you sure you want to delete the category \"Herbs\"?"
+    When the admin confirms the deletion
+    Then the category deletion is blocked with message "Category cannot be deleted because it has 1 sub-category."
+    And category "Herbs" and subcategory "Basil" remain listed
