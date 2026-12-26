@@ -9,3 +9,11 @@ Feature: Category Management UI
     And category pagination is available
     And every category row has Edit and Delete actions
     And the Add Category button is visible
+
+  @CAT-UI-002 @ui @category-fixture
+  Scenario: Admin searches categories using a partial case-insensitive name
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin opens the category list
+    And the admin searches for category "ind"
+    Then the category list contains category "Indoor"

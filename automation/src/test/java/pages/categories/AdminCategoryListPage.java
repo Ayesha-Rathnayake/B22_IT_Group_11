@@ -10,6 +10,8 @@ import java.util.List;
 
 import static org.openqa.selenium.support.ui.ExpectedConditions.attributeToBe;
 import static org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable;
+import static org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated;
+import static org.openqa.selenium.support.ui.ExpectedConditions.stalenessOf;
 import static org.openqa.selenium.support.ui.ExpectedConditions.urlContains;
 import static org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated;
 import static utils.plants.PlantStoreConfig.ADMIN_PASSWORD;
@@ -24,6 +26,10 @@ public class AdminCategoryListPage {
             By.cssSelector("#pagination button[aria-label='Next page']");
     private static final By ADD_CATEGORY =
             By.cssSelector("[data-testid='add-category']");
+    private static final By EMPTY_RESULT =
+            By.cssSelector("[data-testid='categories-empty']");
+    private static final By SEARCH_BUTTON =
+            By.cssSelector("[data-testid='category-search-button']");
 
     private final WebDriver driver;
     private final WebDriverWait wait;
@@ -42,11 +48,27 @@ public class AdminCategoryListPage {
 
         driver.get(BASE_URL + "/admin/categories");
         visible(By.cssSelector("#categories-table"));
-        wait.until(browser -> browser.findElements(CATEGORY_ROWS).size() == 10);
+        waitForListResult();
     }
 
     public int firstPageCategoryCount() {
         return driver.findElements(CATEGORY_ROWS).size();
+    }
+
+    public void searchCategories(String searchTerm) {
+        WebElement previousResult = wait.until(presenceOfElementLocated(CATEGORY_ROWS));
+        WebElement searchInput = visible(By.id("search"));
+        searchInput.clear();
+        searchInput.sendKeys(searchTerm);
+        wait.until(elementToBeClickable(SEARCH_BUTTON)).click();
+        wait.until(stalenessOf(previousResult));
+        waitForListResult();
+    }
+
+    public List<String> categoryNames() {
+        return driver.findElements(CATEGORY_ROWS).stream()
+                .map(row -> row.findElement(By.cssSelector(".category-name")).getText())
+                .toList();
     }
 
     public List<Long> firstPageCategoryIds() {
@@ -82,5 +104,10 @@ public class AdminCategoryListPage {
 
     private WebElement visible(By locator) {
         return wait.until(visibilityOfElementLocated(locator));
+    }
+
+    private void waitForListResult() {
+        wait.until(browser -> !browser.findElements(CATEGORY_ROWS).isEmpty()
+                || !browser.findElements(EMPTY_RESULT).isEmpty());
     }
 }

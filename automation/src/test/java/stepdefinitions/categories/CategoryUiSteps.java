@@ -60,6 +60,11 @@ public class CategoryUiSteps {
         categoryList.signInAndOpenCategoryList();
     }
 
+    @When("the admin searches for category {string}")
+    public void searchForCategory(String searchTerm) {
+        categoryList.searchCategories(searchTerm);
+    }
+
     @Then("the first page shows 10 categories")
     public void firstPageShowsTenCategories() {
         Assert.assertEquals(10, categoryList.firstPageCategoryCount());
@@ -90,6 +95,13 @@ public class CategoryUiSteps {
     public void addCategoryButtonIsVisible() {
         Assert.assertTrue("The Add Category button should be visible.",
                 categoryList.addCategoryButtonIsVisible());
+    }
+
+    @Then("the category list contains category {string}")
+    public void categoryListContainsCategory(String expectedName) {
+        Assert.assertTrue("Expected category " + expectedName + " in "
+                        + categoryList.categoryNames() + ".",
+                categoryList.categoryNames().contains(expectedName));
     }
 
     @After("@CAT-UI-001")
