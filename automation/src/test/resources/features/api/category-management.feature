@@ -9,7 +9,7 @@ Feature: Category Management API
     And the category list should use the default pagination
     And categories should be ordered by ID ascending
 
-  @CAT-API-017
+  @CAT-API-017 @category-fixture
   Scenario: Admin searches categories with a partial name
     Given the Category Management API is available
     And a main category named "Indoor" exists
@@ -18,7 +18,7 @@ Feature: Category Management API
     And the category list response should be successful
     And the category list should contain "Indoor" and not "Outdoor"
 
-  @CAT-API-018
+  @CAT-API-018 @category-fixture
   Scenario: Admin searches categories case-insensitively
     Given the Category Management API is available
     And a main category named "Indoor" exists
@@ -26,3 +26,13 @@ Feature: Category Management API
     Then the response status code should be 200
     And the category list response should be successful
     And the category list should contain "Indoor" and not "Outdoor"
+
+  @CAT-API-019 @category-fixture
+  Scenario: Admin filters categories by parent
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    And a subcategory named "Cactus" exists under main category "Indoor"
+    When the admin filters categories by parent "Indoor"
+    Then the response status code should be 200
+    And the category list response should be successful
+    And all category results should belong to parent "Indoor"

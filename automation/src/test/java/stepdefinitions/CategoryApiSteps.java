@@ -9,6 +9,7 @@ import io.cucumber.java.Scenario;
 import io.restassured.response.Response;
 import org.junit.Assert;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -16,6 +17,8 @@ public class CategoryApiSteps {
     private CategoryApiClient apiClient;
     private Response response;
     private Long fixtureIndoorId;
+    private Long filterParentId;
+    private final List<Long> fixtureCreatedIds = new ArrayList<>();
 
     @Given("the Category Management API is available")
     public void theCategoryManagementApiIsAvailable() {
@@ -33,9 +36,11 @@ public class CategoryApiSteps {
         Assert.assertEquals(200, existing.statusCode());
         List<String> names = existing.jsonPath().getList("data.content.name", String.class);
         List<Integer> parentIds = existing.jsonPath().getList("data.content.parentId", Integer.class);
+        List<Integer> ids = existing.jsonPath().getList("data.content.id", Integer.class);
         for (int index = 0; index < names.size(); index++) {
             Integer parentId = index < parentIds.size() ? parentIds.get(index) : null;
             if (name.equalsIgnoreCase(names.get(index)) && parentId == null) {
+                fixtureIndoorId = ids.get(index).longValue();
                 return;
             }
         }
@@ -44,6 +49,47 @@ public class CategoryApiSteps {
         Assert.assertEquals(201, response.statusCode());
         Assert.assertTrue(response.jsonPath().getBoolean("success"));
         fixtureIndoorId = response.jsonPath().getLong("data.id");
+        fixtureCreatedIds.add(fixtureIndoorId);
+    }
+
+    @Given("a subcategory named {string} exists under main category {string}")
+    public void subcategoryExists(String name, String parentName) {
+        if (fixtureIndoorId == null) {
+            mainCategoryExists(parentName);
+        }
+        Response existing = apiClient.getCategoryList(Map.of("search", name, "size", 100));
+        Assert.assertEquals(200, existing.statusCode());
+        List<String> names = existing.jsonPath().getList("data.content.name", String.class);
+        List<Integer> parentIds = existing.jsonPath().getList("data.content.parentId", Integer.class);
+        for (int index = 0; index < names.size(); index++) {
+            Integer parentId = index < parentIds.size() ? parentIds.get(index) : null;
+            if (name.equalsIgnoreCase(names.get(index))
+                    && fixtureIndoorId.equals(parentId == null ? null : parentId.longValue())) {
+                return;
+            }
+        }
+        Response created = apiClient.createCategory(name, fixtureIndoorId);
+        Assert.assertEquals(201, created.statusCode());
+        Assert.assertTrue(created.jsonPath().getBoolean("success"));
+        fixtureCreatedIds.add(created.jsonPath().getLong("data.id"));
+    }
+
+    @When("the admin filters categories by parent {string}")
+    public void filterCategoriesByParent(String parentName) {
+        Assert.assertNotNull(fixtureIndoorId);
+        filterParentId = fixtureIndoorId;
+        response = apiClient.getCategoryList(Map.of("parentId", filterParentId, "size", 100));
+    }
+
+    @Then("all category results should belong to parent {string}")
+    public void allResultsShouldBelongToParent(String parentName) {
+        Assert.assertEquals(200, requireResponse().statusCode());
+        List<Integer> parentIds = requireResponse().jsonPath()
+                .getList("data.content.parentId", Integer.class);
+        Assert.assertFalse("The filtered category list should not be empty.", parentIds.isEmpty());
+        for (Integer parentId : parentIds) {
+            Assert.assertEquals(filterParentId, parentId == null ? null : parentId.longValue());
+        }
     }
 
     @When("the admin searches categories with {string}")
@@ -99,13 +145,15 @@ public class CategoryApiSteps {
         return response;
     }
 
-    @After("@CAT-API-017 or @CAT-API-018")
+    @After("@category-fixture")
     public void cleanCategoryFixture(Scenario scenario) {
-        if (fixtureIndoorId != null) {
-            Response cleanup = apiClient.deleteCategory(fixtureIndoorId);
-            scenario.log("Cleaned temporary Indoor category ID " + fixtureIndoorId
-                    + " with HTTP " + cleanup.statusCode());
+        for (int index = fixtureCreatedIds.size() - 1; index >= 0; index--) {
+            Long id = fixtureCreatedIds.get(index);
+            Response cleanup = apiClient.deleteCategory(id);
+            scenario.log("Cleaned temporary category ID " + id + " with HTTP " + cleanup.statusCode());
         }
         fixtureIndoorId = null;
+        filterParentId = null;
+        fixtureCreatedIds.clear();
     }
 }
