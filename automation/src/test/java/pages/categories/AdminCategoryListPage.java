@@ -176,20 +176,33 @@ public class AdminCategoryListPage {
     }
 
     public void searchCategories(String searchTerm) {
-        WebElement previousResult = wait.until(browser -> {
-            List<WebElement> rows = browser.findElements(CATEGORY_ROWS);
-            if (!rows.isEmpty()) {
-                return rows.get(0);
-            }
-            List<WebElement> emptyResults = browser.findElements(EMPTY_RESULT);
-            return emptyResults.isEmpty() ? null : emptyResults.get(0);
-        });
+        WebElement previousResult = currentResultMarker();
         WebElement searchInput = visible(By.id("search"));
         searchInput.clear();
         searchInput.sendKeys(searchTerm);
         wait.until(elementToBeClickable(SEARCH_BUTTON)).click();
         wait.until(stalenessOf(previousResult));
         waitForListResult();
+    }
+
+    public void clickResetFilters() {
+        WebElement previousResult = currentResultMarker();
+        wait.until(elementToBeClickable(
+                By.cssSelector("[data-testid='category-reset-button']"))).click();
+        wait.until(stalenessOf(previousResult));
+        waitForListResult();
+    }
+
+    public String searchKeyword() {
+        return visible(By.id("search")).getAttribute("value");
+    }
+
+    public String parentFilterValue() {
+        return visible(By.id("parentId")).getAttribute("value");
+    }
+
+    public String queryString() {
+        return URI.create(driver.getCurrentUrl()).getRawQuery();
     }
 
     public void filterCategoriesByParent(String parentName) {
@@ -272,6 +285,17 @@ public class AdminCategoryListPage {
     private void waitForListResult() {
         wait.until(browser -> !browser.findElements(CATEGORY_ROWS).isEmpty()
                 || !browser.findElements(EMPTY_RESULT).isEmpty());
+    }
+
+    private WebElement currentResultMarker() {
+        return wait.until(browser -> {
+            List<WebElement> rows = browser.findElements(CATEGORY_ROWS);
+            if (!rows.isEmpty()) {
+                return rows.get(0);
+            }
+            List<WebElement> emptyResults = browser.findElements(EMPTY_RESULT);
+            return emptyResults.isEmpty() ? null : emptyResults.get(0);
+        });
     }
 
     private void clickParentSortHeader() {

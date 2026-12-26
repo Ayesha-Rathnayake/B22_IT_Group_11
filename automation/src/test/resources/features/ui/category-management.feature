@@ -125,3 +125,14 @@ Feature: Category Management UI
     When the admin confirms the deletion
     Then the category deletion is blocked with message "Category cannot be deleted because it has 1 sub-category."
     And category "Herbs" and subcategory "Basil" remain listed
+
+  @CAT-UI-31 @ui
+  Scenario: Admin Reset clears the category search keyword
+    Given a main category named "Indoor" is available for the UI
+    When the admin opens the category list
+    And the admin records the default category list
+    And the admin searches for category "Indoor"
+    Then the category search keyword is "Indoor"
+    When the admin clicks Reset on the category list
+    Then the category search keyword is empty
+    And the default category list is restored

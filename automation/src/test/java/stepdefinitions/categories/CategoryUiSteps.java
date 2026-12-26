@@ -30,6 +30,8 @@ public class CategoryUiSteps {
     private final Set<String> sortFixtureCategoryNames = new HashSet<>();
     private Integer categoryCountBeforeFormSubmission;
     private Long pendingDeleteCategoryId;
+    private List<Long> defaultCategoryIdsBeforeReset;
+    private List<String> defaultCategoryNamesBeforeReset;
 
     @Given("more than 10 categories exist")
     public void ensureMoreThanTenCategoriesExist() {
@@ -126,6 +128,17 @@ public class CategoryUiSteps {
         categoryList.searchCategories(searchTerm);
     }
 
+    @When("the admin records the default category list")
+    public void recordDefaultCategoryList() {
+        defaultCategoryIdsBeforeReset = categoryList.firstPageCategoryIds();
+        defaultCategoryNamesBeforeReset = categoryList.categoryNames();
+    }
+
+    @When("the admin clicks Reset on the category list")
+    public void clickCategoryListReset() {
+        categoryList.clickResetFilters();
+    }
+
     @Then("the first page shows 10 categories")
     public void firstPageShowsTenCategories() {
         Assert.assertEquals(10, categoryList.firstPageCategoryCount());
@@ -163,6 +176,28 @@ public class CategoryUiSteps {
         Assert.assertTrue("Expected category " + expectedName + " in "
                         + categoryList.categoryNames() + ".",
                 categoryList.categoryNames().contains(expectedName));
+    }
+
+    @Then("the category search keyword is {string}")
+    public void categorySearchKeywordIs(String expectedKeyword) {
+        Assert.assertEquals(expectedKeyword, categoryList.searchKeyword());
+    }
+
+    @Then("the category search keyword is empty")
+    public void categorySearchKeywordIsEmpty() {
+        Assert.assertEquals("", categoryList.searchKeyword());
+    }
+
+    @Then("the default category list is restored")
+    public void defaultCategoryListIsRestored() {
+        Assert.assertNotNull("Record the default category IDs before searching.",
+                defaultCategoryIdsBeforeReset);
+        Assert.assertEquals(defaultCategoryNamesBeforeReset, categoryList.categoryNames());
+        Assert.assertEquals(defaultCategoryIdsBeforeReset, categoryList.firstPageCategoryIds());
+        Assert.assertEquals("", categoryList.parentFilterValue());
+        Assert.assertNull("Reset should remove non-default query parameters.",
+                categoryList.queryString());
+        Assert.assertEquals("ascending", categoryList.idSortOrder());
     }
 
     @Then("the category list shows the empty message {string}")
@@ -489,6 +524,11 @@ public class CategoryUiSteps {
     @After("@CAT-UI-015")
     public void cleanDeletionBlockedFixture(Scenario scenario) {
         cleanCreatedCategoryIds(scenario, "CAT-UI-015");
+    }
+
+    @After("@CAT-UI-31")
+    public void cleanResetFixture(Scenario scenario) {
+        cleanCreatedCategoryIds(scenario, "CAT-UI-31");
     }
 
     private void trackCreatedCategory(String name, Long parentId) {
