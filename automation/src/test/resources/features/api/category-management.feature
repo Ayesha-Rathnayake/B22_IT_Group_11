@@ -95,3 +95,11 @@ Feature: Category Management API
     When the admin assigns category "Garden" as its own parent
     Then the parent validation response should report "A category cannot be its own parent"
 
+  @CAT-API-33 @category-fixture
+  Scenario: Admin rejects a case-insensitive duplicate main category
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin creates main category "indoor"
+    Then the duplicate response should be a conflict
+    And there should be exactly one main category named "Indoor"
+
