@@ -89,3 +89,9 @@ Feature: Category Management API
     When the admin creates category "Invalid" under subcategory "Cactus"
     Then the parent validation response should report "Parent category must be a main category"
 
+  @CAT-API-028 @category-fixture
+  Scenario: Admin rejects a category as its own parent
+    Given the Category Management API is available
+    When the admin assigns category "Garden" as its own parent
+    Then the parent validation response should report "A category cannot be its own parent"
+

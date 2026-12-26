@@ -18,6 +18,7 @@ public class CategoryApiSteps {
     private Response response;
     private Long fixtureIndoorId;
     private Long fixtureSubcategoryId;
+    private Long fixtureCategoryId;
     private Long filterParentId;
     private final List<Long> fixtureCreatedIds = new ArrayList<>();
 
@@ -147,8 +148,19 @@ public class CategoryApiSteps {
     public void createCategoryDirectly(String name) {
         response = apiClient.createCategory(name, null);
         if (response.statusCode() == 201 && response.jsonPath().getBoolean("success")) {
-            fixtureCreatedIds.add(response.jsonPath().getLong("data.id"));
+            fixtureCategoryId = response.jsonPath().getLong("data.id");
+            fixtureCreatedIds.add(fixtureCategoryId);
         }
+    }
+
+    @When("the admin assigns category {string} as its own parent")
+    public void assignOwnParent(String name) {
+        if (fixtureCategoryId == null) {
+            createCategoryDirectly(name);
+        }
+        Assert.assertNotNull(fixtureCategoryId);
+        response = apiClient.updateCategory(fixtureCategoryId,
+                name, fixtureCategoryId);
     }
 
     @Then("there should be exactly one main category named {string}")
@@ -236,6 +248,7 @@ public class CategoryApiSteps {
         }
         fixtureIndoorId = null;
         fixtureSubcategoryId = null;
+        fixtureCategoryId = null;
         filterParentId = null;
         fixtureCreatedIds.clear();
     }
