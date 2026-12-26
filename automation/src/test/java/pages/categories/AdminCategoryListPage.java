@@ -3,6 +3,7 @@ package pages.categories;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -61,6 +62,13 @@ public class AdminCategoryListPage {
         searchInput.clear();
         searchInput.sendKeys(searchTerm);
         wait.until(elementToBeClickable(SEARCH_BUTTON)).click();
+        wait.until(stalenessOf(previousResult));
+        waitForListResult();
+    }
+
+    public void filterCategoriesByParent(String parentName) {
+        WebElement previousResult = wait.until(presenceOfElementLocated(CATEGORY_ROWS));
+        new Select(visible(By.id("parentId"))).selectByVisibleText(parentName);
         wait.until(stalenessOf(previousResult));
         waitForListResult();
     }

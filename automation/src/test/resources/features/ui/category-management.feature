@@ -17,3 +17,13 @@ Feature: Category Management UI
     When the admin opens the category list
     And the admin searches for category "ind"
     Then the category list contains category "Indoor"
+
+  @CAT-UI-003 @ui @category-fixture
+  Scenario: Admin filters categories by parent
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    And a subcategory named "Cactus" exists under main category "Indoor"
+    And a subcategory named "Flower" exists under main category "Indoor"
+    When the admin opens the category list
+    And the admin selects parent category "Indoor" in the UI
+    Then only categories "Cactus" and "Flower" are displayed

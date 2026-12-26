@@ -104,6 +104,20 @@ public class CategoryUiSteps {
                 categoryList.categoryNames().contains(expectedName));
     }
 
+    @When("the admin selects parent category {string} in the UI")
+    public void filterCategoriesByParent(String parentName) {
+        categoryList.filterCategoriesByParent(parentName);
+    }
+
+    @Then("only categories {string} and {string} are displayed")
+    public void onlyCategoriesAreDisplayed(String firstName, String secondName) {
+        List<String> actualNames = categoryList.categoryNames();
+        Assert.assertEquals("The parent filter should display only the expected categories.",
+                Set.of(firstName, secondName), new HashSet<>(actualNames));
+        Assert.assertEquals("The parent filter should not display duplicate category rows.",
+                2, actualNames.size());
+    }
+
     @After("@CAT-UI-001")
     public void cleanUiFixture(Scenario scenario) {
         List<Long> failedCleanupIds = new ArrayList<>();
