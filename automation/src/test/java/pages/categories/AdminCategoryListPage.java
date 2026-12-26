@@ -1,0 +1,86 @@
+package pages.categories;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+import java.util.List;
+
+import static org.openqa.selenium.support.ui.ExpectedConditions.attributeToBe;
+import static org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable;
+import static org.openqa.selenium.support.ui.ExpectedConditions.urlContains;
+import static org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated;
+import static utils.plants.PlantStoreConfig.ADMIN_PASSWORD;
+import static utils.plants.PlantStoreConfig.ADMIN_USER;
+import static utils.plants.PlantStoreConfig.BASE_URL;
+
+public class AdminCategoryListPage {
+    private static final By CATEGORY_ROWS = By.cssSelector("#categories-body tr[data-id]");
+    private static final By ID_SORT_HEADER =
+            By.cssSelector("#categories-table th[data-sort='id']");
+    private static final By NEXT_PAGE =
+            By.cssSelector("#pagination button[aria-label='Next page']");
+    private static final By ADD_CATEGORY =
+            By.cssSelector("[data-testid='add-category']");
+
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public AdminCategoryListPage(WebDriver driver) {
+        this.driver = driver;
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    }
+
+    public void signInAndOpenCategoryList() {
+        driver.get(BASE_URL + "/admin/login");
+        visible(By.id("username")).sendKeys(ADMIN_USER);
+        visible(By.id("password")).sendKeys(ADMIN_PASSWORD);
+        wait.until(elementToBeClickable(By.id("login-submit"))).click();
+        wait.until(urlContains("/admin/dashboard"));
+
+        driver.get(BASE_URL + "/admin/categories");
+        visible(By.cssSelector("#categories-table"));
+        wait.until(browser -> browser.findElements(CATEGORY_ROWS).size() == 10);
+    }
+
+    public int firstPageCategoryCount() {
+        return driver.findElements(CATEGORY_ROWS).size();
+    }
+
+    public List<Long> firstPageCategoryIds() {
+        return driver.findElements(CATEGORY_ROWS).stream()
+                .map(row -> Long.parseLong(row.getAttribute("data-id")))
+                .toList();
+    }
+
+    public String idSortOrder() {
+        wait.until(attributeToBe(ID_SORT_HEADER, "aria-sort", "ascending"));
+        return driver.findElement(ID_SORT_HEADER).getAttribute("aria-sort");
+    }
+
+    public boolean nextPageIsAvailable() {
+        return wait.until(visibilityOfElementLocated(NEXT_PAGE)).isEnabled();
+    }
+
+    public boolean everyRowHasEditAndDeleteActions() {
+        List<WebElement> rows = driver.findElements(CATEGORY_ROWS);
+        return rows.size() == 10 && rows.stream().allMatch(row -> {
+            List<WebElement> editLinks = row.findElements(By.cssSelector("a.btn-edit"));
+            List<WebElement> deleteButtons = row.findElements(By.cssSelector("button.btn-delete"));
+            return editLinks.size() == 1 && editLinks.get(0).isDisplayed()
+                    && editLinks.get(0).getText().contains("Edit")
+                    && deleteButtons.size() == 1 && deleteButtons.get(0).isDisplayed()
+                    && deleteButtons.get(0).getText().contains("Delete");
+        });
+    }
+
+    public boolean addCategoryButtonIsVisible() {
+        return wait.until(visibilityOfElementLocated(ADD_CATEGORY)).isDisplayed();
+    }
+
+    private WebElement visible(By locator) {
+        return wait.until(visibilityOfElementLocated(locator));
+    }
+}

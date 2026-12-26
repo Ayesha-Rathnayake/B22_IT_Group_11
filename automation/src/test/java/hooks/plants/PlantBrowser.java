@@ -10,7 +10,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 public class PlantBrowser {
     private static final ThreadLocal<ChromeDriver> BROWSER = new ThreadLocal<>();
 
-    @Before("@225081H and @ui")
+    @Before("@ui")
     public void start() {
         ChromeOptions options = new ChromeOptions().addArguments("--window-size=1440,1050");
         if (Boolean.parseBoolean(System.getProperty("headless", "true"))) {
@@ -23,7 +23,7 @@ public class PlantBrowser {
         return BROWSER.get();
     }
 
-    @After("@225081H and @ui")
+    @After("@ui")
     public void finish(Scenario scenario) {
         ChromeDriver driver = driver();
         if (driver == null) return;
