@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="75.805" tests="17" skipped="0" failures="1" errors="0">
+<testcase classname="Category Management UI" name="Admin views the paginated category list" time="9.652">
+<system-out><![CDATA[
+Given more than 10 categories exist.........................................passed
+When the admin opens the category list......................................passed
+Then the first page shows 10 categories.....................................passed
+And category IDs are sorted in ascending order by default...................passed
+And category pagination is available........................................passed
+And every category row has Edit and Delete actions..........................passed
+And the Add Category button is visible......................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin searches categories using a partial case-insensitive name" time="2.54">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin opens the category list......................................passed
+And the admin searches for category "ind"...................................passed
+Then the category list contains category "Indoor"...........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin filters categories by parent" time="4.606">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+And a subcategory named "Cactus" exists under main category "Indoor"........passed
+And a subcategory named "Flower" exists under main category "Indoor"........passed
+When the admin opens the category list......................................passed
+And the admin selects parent category "Indoor" in the UI....................passed
+Then only categories "Cactus" and "Flower" are displayed....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin sorts categories by parent descending" time="5.557">
+<system-out><![CDATA[
+Given categories with different parents and children exist for sorting......passed
+When the admin opens the category list with all rows........................passed
+And the admin sorts categories by parent descending in the UI...............passed
+Then subcategories are sorted by parent descending and main categories are last.passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin sees the empty category search message" time="4.024">
+<system-out><![CDATA[
+Given no category matches search term "zzzz"................................passed
+When the admin opens the category list......................................passed
+And the admin searches for category "zzzz"..................................passed
+Then the category list shows the empty message "No category found"..........passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin parent dropdown contains only main categories" time="4.103">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+And a subcategory named "Cactus" exists under main category "Indoor"........passed
+And a subcategory named "Flower" exists under main category "Indoor"........passed
+And a main category named "Outdoor" exists..................................passed
+When the admin opens the Add Category form..................................passed
+Then the Parent Category dropdown lists only main categories................passed
+And the Parent Category dropdown includes "Indoor" and "Outdoor" but not "Cactus" or "Flower".passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin creates a main category without a parent" time="3.138">
+<system-out><![CDATA[
+Given no category named "Garden" exists.....................................passed
+When the admin creates main category "Garden" through the UI................passed
+Then the category creation message confirms success.........................passed
+And main category "Garden" is listed without a parent.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin creates a subcategory under Indoor" time="5.221">
+<system-out><![CDATA[
+Given a main category named "Indoor" is available for the UI................passed
+And no category named "Herbs" exists........................................passed
+When the admin creates subcategory "Herbs" under "Indoor" through the UI....passed
+Then the category creation message confirms success.........................passed
+And subcategory "Herbs" is listed under parent "Indoor".....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin cannot submit a category without a name" time="2.421">
+<system-out><![CDATA[
+Given the category count is recorded........................................passed
+When the admin submits the Add Category form with an empty name.............passed
+Then the category name validation message is "Category name is required"....passed
+And the category count is unchanged.........................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin cannot submit a two-character category name" time="2.377">
+<system-out><![CDATA[
+Given the category count is recorded........................................passed
+When the admin submits the Add Category form with name "AB".................passed
+Then the category name validation message is "Category name must be between 3 and 10 characters".passed
+And the category count is unchanged.........................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin cannot create a duplicate main category" time="2.763">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin submits the Add Category form with name "Indoor".............passed
+Then the category name validation message is "Category name already exists".passed
+And there should be exactly one main category named "Indoor"................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin edits Garden and renames it to Plants" time="4.352">
+<system-out><![CDATA[
+Given no category named "Garden" exists.....................................passed
+And no category named "Plants" exists.......................................passed
+And a main category named "Garden" is created as an edit fixture............passed
+When the admin edits category "Garden" to "Plants" through the UI...........passed
+Then the category update message confirms success...........................passed
+And the category list contains "Plants" and not "Garden"....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin cannot edit a missing category" time="1.835">
+<system-out><![CDATA[
+When the admin opens the edit page for category ID 99999....................passed
+Then the category not found message is "Category not found".................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin deletes an unused category" time="5.977">
+<system-out><![CDATA[
+Given no category named "Temporary" exists..................................passed
+And a main category named "Temporary" is created as a delete fixture........passed
+When the admin requests deletion of category "Temporary"....................passed
+Then the deletion confirmation prompt is "Are you sure you want to delete the category \"Temporary\"?".passed
+When the admin confirms the deletion........................................passed
+Then the category deletion message is "Category deleted successfully".......passed
+And the category list does not contain "Temporary"..........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin cannot delete a category with a subcategory" time="7.401">
+<system-out><![CDATA[
+Given no category named "Herbs" exists......................................passed
+And no category named "Basil" exists........................................passed
+And a main category named "Herbs" is created as a delete fixture............passed
+And subcategory "Basil" is created under "Herbs" as a deletion-blocked fixture.passed
+When the admin requests deletion of category "Herbs"........................passed
+Then the deletion confirmation prompt is "Are you sure you want to delete the category \"Herbs\"?".passed
+When the admin confirms the deletion........................................passed
+Then the category deletion is blocked with message "Category cannot be deleted because it has 1 sub-category.".passed
+And category "Herbs" and subcategory "Basil" remain listed..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management UI" name="Admin Reset clears the category search keyword" time="5.274">
+<failure type="org.junit.ComparisonFailure" message="expected:&lt;[]&gt; but was:&lt;[Indoor]&gt;">
+<![CDATA[org.junit.ComparisonFailure: expected:<[]> but was:<[Indoor]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at stepdefinitions.categories.CategoryUiSteps.categorySearchKeywordIsEmpty(CategoryUiSteps.java:188)
+	at ✽.the category search keyword is empty(file:///C:/Users/ASUS/Documents/L4S7-20261223T182928Z-1-001/L4S7/ITQA/Automation/B22_IT_Group_11/automation/src/test/resources/features/ui/category-management.feature:137)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a main category named "Indoor" is available for the UI................passed
+When the admin opens the category list......................................passed
+And the admin records the default category list.............................passed
+And the admin searches for category "Indoor"................................passed
+Then the category search keyword is "Indoor"................................passed
+When the admin clicks Reset on the category list............................passed
+Then the category search keyword is empty...................................failed
+And the default category list is restored...................................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Category parent display" name="Admin sees the parent of a subcategory" time="4.245">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+And a subcategory named "Cactus" exists under main category "Indoor"........passed
+When the admin opens the category list......................................passed
+Then subcategory "Cactus" is listed under parent "Indoor"...................passed
+]]></system-out>
+</testcase>
+</testsuite>
