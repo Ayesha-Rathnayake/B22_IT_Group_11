@@ -3,8 +3,14 @@ package api;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+
+import static utils.plants.PlantStoreConfig.ADMIN_PASSWORD;
+import static utils.plants.PlantStoreConfig.ADMIN_USER;
+import static utils.plants.PlantStoreConfig.BASE_URL;
 
 public final class CategoryApiClient {
     private static final String LOGIN_PATH = "/api/admin/auth/login";
@@ -18,9 +24,9 @@ public final class CategoryApiClient {
     private final String adminPassword;
 
     public CategoryApiClient() {
-        baseUrl = requiredEnvironmentVariable(BASE_URL_ENV);
-        adminUsername = requiredEnvironmentVariable(ADMIN_USERNAME_ENV);
-        adminPassword = requiredEnvironmentVariable(ADMIN_PASSWORD_ENV);
+        baseUrl = environmentOrDefault(BASE_URL_ENV, BASE_URL);
+        adminUsername = environmentOrDefault(ADMIN_USERNAME_ENV, ADMIN_USER);
+        adminPassword = environmentOrDefault(ADMIN_PASSWORD_ENV, ADMIN_PASSWORD);
     }
 
     public String loginAsAdmin() {
@@ -55,20 +61,42 @@ public final class CategoryApiClient {
     }
 
     public Response getCategoryList() {
-        String token = loginAsAdmin();
+        return getCategoryList(Map.of());
+    }
 
+    public Response getCategoryList(Map<String, ?> query) {
         return RestAssured.given()
                 .baseUri(baseUrl)
-                .header("Authorization", "Bearer " + token)
+                .header("Authorization", "Bearer " + loginAsAdmin())
                 .accept(ContentType.JSON)
+                .queryParams(query)
                 .get(CATEGORY_LIST_PATH);
     }
 
-    private static String requiredEnvironmentVariable(String name) {
+    public Response createCategory(String name, Long parentId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return adminRequest().contentType(ContentType.JSON).body(body).post(CATEGORY_LIST_PATH);
+    }
+
+    public Response deleteCategory(long id) {
+        return adminRequest().delete(CATEGORY_LIST_PATH + "/{id}", id);
+    }
+
+    private RequestSpecification adminRequest() {
+        return RestAssured.given()
+                .baseUri(baseUrl)
+                .header("Authorization", "Bearer " + loginAsAdmin())
+                .accept(ContentType.JSON);
+    }
+
+    public String clientToken() {
+        return new api.plants.PlantApiClient().tokenFor("Client");
+    }
+
+    private static String environmentOrDefault(String name, String fallback) {
         String value = System.getenv(name);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Required environment variable is not set: " + name);
-        }
-        return value;
+        return value == null || value.isBlank() ? fallback : value;
     }
 }

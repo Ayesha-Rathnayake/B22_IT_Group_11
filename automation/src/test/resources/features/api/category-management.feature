@@ -8,3 +8,12 @@ Feature: Category Management API
     And the category list response should be successful
     And the category list should use the default pagination
     And categories should be ordered by ID ascending
+
+  @CAT-API-017
+  Scenario: Admin searches categories with a partial name
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin searches categories with "Ind"
+    Then the response status code should be 200
+    And the category list response should be successful
+    And the category list should contain "Indoor" and not "Outdoor"
