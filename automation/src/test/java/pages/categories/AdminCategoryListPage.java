@@ -67,7 +67,14 @@ public class AdminCategoryListPage {
     }
 
     public void searchCategories(String searchTerm) {
-        WebElement previousResult = wait.until(presenceOfElementLocated(CATEGORY_ROWS));
+        WebElement previousResult = wait.until(browser -> {
+            List<WebElement> rows = browser.findElements(CATEGORY_ROWS);
+            if (!rows.isEmpty()) {
+                return rows.get(0);
+            }
+            List<WebElement> emptyResults = browser.findElements(EMPTY_RESULT);
+            return emptyResults.isEmpty() ? null : emptyResults.get(0);
+        });
         WebElement searchInput = visible(By.id("search"));
         searchInput.clear();
         searchInput.sendKeys(searchTerm);
@@ -96,6 +103,10 @@ public class AdminCategoryListPage {
         return driver.findElements(CATEGORY_ROWS).stream()
                 .map(row -> row.findElement(By.cssSelector(".category-name")).getText())
                 .toList();
+    }
+
+    public String emptyMessage() {
+        return visible(EMPTY_RESULT).getText();
     }
 
     public List<Long> firstPageCategoryIds() {

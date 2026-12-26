@@ -57,6 +57,15 @@ public class CategoryUiSteps {
                 finalList.jsonPath().getInt("data.totalElements") > 10);
     }
 
+    @Given("no category matches search term {string}")
+    public void noCategoryMatchesSearchTerm(String searchTerm) {
+        Response results = apiClient.getCategoryList(Map.of("search", searchTerm, "size", 100));
+        Assert.assertEquals("Could not verify the empty-search precondition.", 200,
+                results.statusCode());
+        Assert.assertTrue("Search term " + searchTerm + " unexpectedly matched categories.",
+                results.jsonPath().<String>getList("data.content.name").isEmpty());
+    }
+
     @When("the admin opens the category list")
     public void openCategoryList() {
         categoryList.signInAndOpenCategoryList();
@@ -104,6 +113,13 @@ public class CategoryUiSteps {
         Assert.assertTrue("Expected category " + expectedName + " in "
                         + categoryList.categoryNames() + ".",
                 categoryList.categoryNames().contains(expectedName));
+    }
+
+    @Then("the category list shows the empty message {string}")
+    public void categoryListShowsEmptyMessage(String expectedMessage) {
+        Assert.assertTrue("An empty category search should display no category rows.",
+                categoryList.categoryNames().isEmpty());
+        Assert.assertEquals(expectedMessage, categoryList.emptyMessage());
     }
 
     @When("the admin selects parent category {string} in the UI")

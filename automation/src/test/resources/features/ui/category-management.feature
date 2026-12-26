@@ -34,3 +34,10 @@ Feature: Category Management UI
     When the admin opens the category list with all rows
     And the admin sorts categories by parent descending in the UI
     Then subcategories are sorted by parent descending and main categories are last
+
+  @CAT-UI-005 @ui
+  Scenario: Admin sees the empty category search message
+    Given no category matches search term "zzzz"
+    When the admin opens the category list
+    And the admin searches for category "zzzz"
+    Then the category list shows the empty message "No category found"
