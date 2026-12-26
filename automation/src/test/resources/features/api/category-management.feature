@@ -81,3 +81,11 @@ Feature: Category Management API
     Then the duplicate response should be a conflict
     And there should be exactly one main category named "Indoor"
 
+  @CAT-API-027 @category-fixture
+  Scenario: Admin rejects a subcategory used as a parent
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    And a subcategory named "Cactus" exists under main category "Indoor"
+    When the admin creates category "Invalid" under subcategory "Cactus"
+    Then the parent validation response should report "Parent category must be a main category"
+

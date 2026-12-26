@@ -17,6 +17,7 @@ public class CategoryApiSteps {
     private CategoryApiClient apiClient;
     private Response response;
     private Long fixtureIndoorId;
+    private Long fixtureSubcategoryId;
     private Long filterParentId;
     private final List<Long> fixtureCreatedIds = new ArrayList<>();
 
@@ -65,13 +66,16 @@ public class CategoryApiSteps {
             Integer parentId = index < parentIds.size() ? parentIds.get(index) : null;
             if (name.equalsIgnoreCase(names.get(index))
                     && fixtureIndoorId.equals(parentId == null ? null : parentId.longValue())) {
+                fixtureSubcategoryId = existing.jsonPath()
+                        .getList("data.content.id", Integer.class).get(index).longValue();
                 return;
             }
         }
         Response created = apiClient.createCategory(name, fixtureIndoorId);
         Assert.assertEquals(201, created.statusCode());
         Assert.assertTrue(created.jsonPath().getBoolean("success"));
-        fixtureCreatedIds.add(created.jsonPath().getLong("data.id"));
+        fixtureSubcategoryId = created.jsonPath().getLong("data.id");
+        fixtureCreatedIds.add(fixtureSubcategoryId);
     }
 
     @When("the admin filters categories by parent {string}")
@@ -107,6 +111,22 @@ public class CategoryApiSteps {
         if (response.statusCode() == 201 && response.jsonPath().getBoolean("success")) {
             fixtureCreatedIds.add(response.jsonPath().getLong("data.id"));
         }
+    }
+
+    @When("the admin creates category {string} under subcategory {string}")
+    public void createUnderSubcategory(String name, String subcategoryName) {
+        Assert.assertNotNull(fixtureSubcategoryId);
+        response = apiClient.createCategory(name, fixtureSubcategoryId);
+    }
+
+    @Then("the parent validation response should report {string}")
+    public void parentValidation(String message) {
+        Assert.assertEquals(400, requireResponse().statusCode());
+        Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));
+        Assert.assertEquals("Validation failed",
+                requireResponse().jsonPath().getString("message"));
+        Assert.assertEquals(message,
+                requireResponse().jsonPath().getString("errors.parentId"));
     }
 
     @When("the admin submits a category without a name")
@@ -215,6 +235,7 @@ public class CategoryApiSteps {
             scenario.log("Cleaned temporary category ID " + id + " with HTTP " + cleanup.statusCode());
         }
         fixtureIndoorId = null;
+        fixtureSubcategoryId = null;
         filterParentId = null;
         fixtureCreatedIds.clear();
     }
