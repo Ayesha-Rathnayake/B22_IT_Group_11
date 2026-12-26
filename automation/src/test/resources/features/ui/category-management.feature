@@ -103,3 +103,13 @@ Feature: Category Management UI
   Scenario: Admin cannot edit a missing category
     When the admin opens the edit page for category ID 99999
     Then the category not found message is "Category not found"
+
+  @CAT-UI-014 @ui
+  Scenario: Admin deletes an unused category
+    Given no category named "Temporary" exists
+    And a main category named "Temporary" is created as a delete fixture
+    When the admin requests deletion of category "Temporary"
+    Then the deletion confirmation prompt is "Are you sure you want to delete the category \"Temporary\"?"
+    When the admin confirms the deletion
+    Then the category deletion message is "Category deleted successfully"
+    And the category list does not contain "Temporary"

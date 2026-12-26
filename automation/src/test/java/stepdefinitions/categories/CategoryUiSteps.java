@@ -29,6 +29,7 @@ public class CategoryUiSteps {
     private final List<Long> createdCategoryIds = new ArrayList<>();
     private final Set<String> sortFixtureCategoryNames = new HashSet<>();
     private Integer categoryCountBeforeFormSubmission;
+    private Long pendingDeleteCategoryId;
 
     @Given("more than 10 categories exist")
     public void ensureMoreThanTenCategoriesExist() {
@@ -94,6 +95,13 @@ public class CategoryUiSteps {
 
     @Given("a main category named {string} is created as an edit fixture")
     public void createMainCategoryAsEditFixture(String name) {
+        Assert.assertNull("Main category " + name + " must not pre-exist.",
+                findCategoryId(name, null));
+        createTrackedCategory(name, null);
+    }
+
+    @Given("a main category named {string} is created as a delete fixture")
+    public void createMainCategoryAsDeleteFixture(String name) {
         Assert.assertNull("Main category " + name + " must not pre-exist.",
                 findCategoryId(name, null));
         createTrackedCategory(name, null);
@@ -186,6 +194,13 @@ public class CategoryUiSteps {
         categoryList.editCategory(existingName, updatedName);
     }
 
+    @When("the admin requests deletion of category {string}")
+    public void requestDeletionOfCategory(String name) {
+        pendingDeleteCategoryId = categoryList.requestCategoryDeletion(name);
+        Assert.assertTrue("Only scenario-created categories may be deleted.",
+                createdCategoryIds.contains(pendingDeleteCategoryId));
+    }
+
     @When("the admin submits the Add Category form with an empty name")
     public void submitAddCategoryFormWithEmptyName() {
         categoryList.openAddCategoryForm();
@@ -239,6 +254,24 @@ public class CategoryUiSteps {
         Assert.assertEquals("Category updated successfully", categoryList.pageAlertMessage());
     }
 
+    @Then("the deletion confirmation prompt is {string}")
+    public void deletionConfirmationPromptIs(String expectedMessage) {
+        Assert.assertEquals(expectedMessage, categoryList.deletionConfirmationMessage());
+    }
+
+    @When("the admin confirms the deletion")
+    public void confirmCategoryDeletion() {
+        categoryList.confirmCategoryDeletion();
+    }
+
+    @Then("the category deletion message is {string}")
+    public void categoryDeletionMessageIs(String expectedMessage) {
+        Assert.assertEquals(expectedMessage, categoryList.pageAlertMessage());
+        Assert.assertNotNull("Request deletion of the test category before confirming.",
+                pendingDeleteCategoryId);
+        createdCategoryIds.remove(pendingDeleteCategoryId);
+    }
+
     @Then("main category {string} is listed without a parent")
     public void mainCategoryIsListedWithoutParent(String name) {
         categoryList.searchCategories(name);
@@ -263,6 +296,14 @@ public class CategoryUiSteps {
                 names.contains(includedName));
         Assert.assertFalse("Did not expect category " + excludedName + " in " + names + ".",
                 names.contains(excludedName));
+    }
+
+    @Then("the category list does not contain {string}")
+    public void categoryListDoesNotContain(String name) {
+        categoryList.searchCategories(name);
+        Assert.assertTrue("Category " + name + " should not be listed.",
+                categoryList.categoryNames().isEmpty());
+        Assert.assertEquals("No category found", categoryList.emptyMessage());
     }
 
     @Then("the category name validation message is {string}")
@@ -411,6 +452,11 @@ public class CategoryUiSteps {
     @After("@CAT-UI-012")
     public void cleanEditedCategory(Scenario scenario) {
         cleanCreatedCategoryIds(scenario, "CAT-UI-012");
+    }
+
+    @After("@CAT-UI-014")
+    public void cleanDeletedCategoryFixture(Scenario scenario) {
+        cleanCreatedCategoryIds(scenario, "CAT-UI-014");
     }
 
     private void trackCreatedCategory(String name, Long parentId) {

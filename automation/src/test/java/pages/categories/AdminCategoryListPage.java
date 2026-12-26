@@ -32,6 +32,12 @@ public class AdminCategoryListPage {
             By.cssSelector("[data-testid='add-category']");
     private static final By PAGE_ALERT =
             By.cssSelector("#page-alert .alert-text");
+    private static final By CONFIRM_DIALOG =
+            By.cssSelector("[data-testid='confirm-dialog']");
+    private static final By CONFIRM_MESSAGE =
+            By.cssSelector("[data-testid='confirm-message']");
+    private static final By CONFIRM_OK =
+            By.cssSelector("[data-testid='confirm-ok']");
     private static final By EMPTY_RESULT =
             By.cssSelector("[data-testid='categories-empty']");
     private static final By SEARCH_BUTTON =
@@ -138,6 +144,25 @@ public class AdminCategoryListPage {
                 .findElement(By.cssSelector(".category-parent")).getText();
     }
 
+    public long requestCategoryDeletion(String name) {
+        signInAndOpenCategoryList();
+        searchCategories(name);
+        WebElement row = categoryRow(name);
+        long id = Long.parseLong(row.getAttribute("data-id"));
+        row.findElement(By.cssSelector("button.btn-delete")).click();
+        visible(CONFIRM_DIALOG);
+        return id;
+    }
+
+    public String deletionConfirmationMessage() {
+        return visible(CONFIRM_MESSAGE).getText();
+    }
+
+    public void confirmCategoryDeletion() {
+        wait.until(elementToBeClickable(CONFIRM_OK)).click();
+        visible(PAGE_ALERT);
+    }
+
     private void signIn() {
         driver.get(BASE_URL + "/admin/login");
         visible(By.id("username")).sendKeys(ADMIN_USER);
@@ -231,6 +256,13 @@ public class AdminCategoryListPage {
 
     public boolean addCategoryButtonIsVisible() {
         return wait.until(visibilityOfElementLocated(ADD_CATEGORY)).isDisplayed();
+    }
+
+    private WebElement categoryRow(String name) {
+        return driver.findElements(CATEGORY_ROWS).stream()
+                .filter(row -> row.findElement(By.cssSelector(".category-name")).getText().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Category " + name + " is not visible."));
     }
 
     private WebElement visible(By locator) {
