@@ -99,7 +99,7 @@ public class CategoryApiSteps {
         return response;
     }
 
-    @After("@CAT-API-017")
+    @After("@CAT-API-017 or @CAT-API-018")
     public void cleanCategoryFixture(Scenario scenario) {
         if (fixtureIndoorId != null) {
             Response cleanup = apiClient.deleteCategory(fixtureIndoorId);

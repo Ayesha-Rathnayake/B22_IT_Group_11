@@ -17,3 +17,12 @@ Feature: Category Management API
     Then the response status code should be 200
     And the category list response should be successful
     And the category list should contain "Indoor" and not "Outdoor"
+
+  @CAT-API-018
+  Scenario: Admin searches categories case-insensitively
+    Given the Category Management API is available
+    And a main category named "Indoor" exists
+    When the admin searches categories with "INDOOR"
+    Then the response status code should be 200
+    And the category list response should be successful
+    And the category list should contain "Indoor" and not "Outdoor"
