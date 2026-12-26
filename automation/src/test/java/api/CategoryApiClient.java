@@ -80,6 +80,10 @@ public final class CategoryApiClient {
         return adminRequest().contentType(ContentType.JSON).body(body).post(CATEGORY_LIST_PATH);
     }
 
+    public Response createCategoryBody(Map<String, Object> body) {
+        return adminRequest().contentType(ContentType.JSON).body(body).post(CATEGORY_LIST_PATH);
+    }
+
     public Response deleteCategory(long id) {
         return adminRequest().delete(CATEGORY_LIST_PATH + "/{id}", id);
     }

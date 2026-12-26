@@ -52,3 +52,10 @@ Feature: Category Management API
     Then the response status code should be 201
     And the category list response should be successful
 
+  @CAT-API-023
+  Scenario: Admin rejects a category without a name
+    Given the Category Management API is available
+    When the admin submits a category without a name
+    Then the response status code should be 400
+    And the validation response should report "Category name is required" for category name
+

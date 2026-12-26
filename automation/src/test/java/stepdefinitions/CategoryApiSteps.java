@@ -109,6 +109,20 @@ public class CategoryApiSteps {
         }
     }
 
+    @When("the admin submits a category without a name")
+    public void submitCategoryWithoutName() {
+        response = apiClient.createCategoryBody(Map.of("parentId", 0));
+    }
+
+    @Then("the validation response should report {string} for category name")
+    public void categoryNameValidation(String message) {
+        Assert.assertFalse(requireResponse().jsonPath().getBoolean("success"));
+        Assert.assertEquals("Validation failed",
+                requireResponse().jsonPath().getString("message"));
+        Assert.assertEquals(message,
+                requireResponse().jsonPath().getString("errors.name"));
+    }
+
 
     @When("the admin searches categories with {string}")
     public void theAdminSearchesCategories(String search) {
