@@ -77,6 +77,13 @@ public class CategoryUiSteps {
                 existingNames.stream().anyMatch(name::equalsIgnoreCase));
     }
 
+    @Given("a main category named {string} is available for the UI")
+    public void ensureMainCategoryAvailableForUi(String name) {
+        if (findCategoryId(name, null) == null) {
+            createTrackedCategory(name, null);
+        }
+    }
+
     @When("the admin opens the category list")
     public void openCategoryList() {
         categoryList.signInAndOpenCategoryList();
@@ -145,6 +152,15 @@ public class CategoryUiSteps {
         trackCreatedCategory(name, null);
     }
 
+    @When("the admin creates subcategory {string} under {string} through the UI")
+    public void createSubcategoryThroughUi(String name, String parentName) {
+        Long parentId = findCategoryId(parentName, null);
+        Assert.assertNotNull("Main category " + parentName + " must exist.", parentId);
+        categoryList.openAddCategoryForm();
+        categoryList.submitCategory(name, parentName);
+        trackCreatedCategory(name, parentId);
+    }
+
     @Then("the Parent Category dropdown lists only main categories")
     public void parentCategoryDropdownListsOnlyMainCategories() {
         Response categories = apiClient.getCategoryList(Map.of("size", 100));
@@ -187,6 +203,14 @@ public class CategoryUiSteps {
         Assert.assertTrue("Expected the new main category in the list.",
                 categoryList.categoryNames().contains(name));
         Assert.assertEquals("—", categoryList.parentNameForCategory(name));
+    }
+
+    @Then("subcategory {string} is listed under parent {string}")
+    public void subcategoryIsListedUnderParent(String name, String parentName) {
+        categoryList.searchCategories(name);
+        Assert.assertTrue("Expected subcategory " + name + " in the list.",
+                categoryList.categoryNames().contains(name));
+        Assert.assertEquals(parentName, categoryList.parentNameForCategory(name));
     }
 
     @When("the admin selects parent category {string} in the UI")
@@ -307,30 +331,63 @@ public class CategoryUiSteps {
                 failedCleanupIds.isEmpty());
     }
 
+    @After("@CAT-UI-008")
+    public void cleanCreatedSubcategory(Scenario scenario) {
+        cleanCreatedCategoryIds(scenario, "CAT-UI-008");
+    }
+
     private void trackCreatedCategory(String name, Long parentId) {
+        Long id = findCategoryId(name, parentId);
+        Assert.assertNotNull("Could not find the created category " + name + " for cleanup.", id);
+        createdCategoryIds.add(id);
+    }
+
+    private Long findCategoryId(String name, Long parentId) {
         Response results = apiClient.getCategoryList(Map.of("search", name, "size", 100));
-        Assert.assertEquals("Could not locate the created category.", 200, results.statusCode());
+        Assert.assertEquals("Could not locate category " + name + ".", 200,
+                results.statusCode());
         List<String> names = results.jsonPath().getList("data.content.name", String.class);
         List<Integer> parentIds = results.jsonPath().getList("data.content.parentId", Integer.class);
         List<Integer> ids = results.jsonPath().getList("data.content.id", Integer.class);
         for (int index = 0; index < names.size(); index++) {
             Integer actualParentId = parentIds.get(index);
             Long actualParent = actualParentId == null ? null : actualParentId.longValue();
-            if (name.equals(names.get(index)) && java.util.Objects.equals(parentId, actualParent)) {
-                createdCategoryIds.add(ids.get(index).longValue());
-                return;
+            if (name.equalsIgnoreCase(names.get(index))
+                    && java.util.Objects.equals(parentId, actualParent)) {
+                return ids.get(index).longValue();
             }
         }
-        throw new AssertionError("Could not find the created category " + name + " for cleanup.");
+        return null;
     }
 
-    private long createCategoryFixture(String name, Long parentId) {
+    private long createTrackedCategory(String name, Long parentId) {
         Response created = apiClient.createCategory(name, parentId);
         Assert.assertEquals("Could not create category fixture " + name + ".",
                 201, created.statusCode());
         Assert.assertTrue(created.jsonPath().getBoolean("success"));
         long id = created.jsonPath().getLong("data.id");
         createdCategoryIds.add(id);
+        return id;
+    }
+
+    private void cleanCreatedCategoryIds(Scenario scenario, String testCase) {
+        List<Long> failedCleanupIds = new ArrayList<>();
+        for (int index = createdCategoryIds.size() - 1; index >= 0; index--) {
+            long id = createdCategoryIds.get(index);
+            Response deleted = apiClient.deleteCategory(id);
+            scenario.log("Deleted " + testCase + " fixture category " + id
+                    + " with HTTP " + deleted.statusCode());
+            if (deleted.statusCode() != 200) {
+                failedCleanupIds.add(id);
+            }
+        }
+        createdCategoryIds.clear();
+        Assert.assertTrue("Could not clean " + testCase + " category IDs " + failedCleanupIds,
+                failedCleanupIds.isEmpty());
+    }
+
+    private long createCategoryFixture(String name, Long parentId) {
+        long id = createTrackedCategory(name, parentId);
         sortFixtureCategoryNames.add(name);
         return id;
     }

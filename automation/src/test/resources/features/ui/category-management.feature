@@ -59,3 +59,11 @@ Feature: Category Management UI
     When the admin creates main category "Garden" through the UI
     Then the category creation message confirms success
     And main category "Garden" is listed without a parent
+
+  @CAT-UI-008 @ui
+  Scenario: Admin creates a subcategory under Indoor
+    Given a main category named "Indoor" is available for the UI
+    And no category named "Herbs" exists
+    When the admin creates subcategory "Herbs" under "Indoor" through the UI
+    Then the category creation message confirms success
+    And subcategory "Herbs" is listed under parent "Indoor"
