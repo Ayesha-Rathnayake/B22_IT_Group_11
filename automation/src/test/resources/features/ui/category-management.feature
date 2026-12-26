@@ -98,3 +98,8 @@ Feature: Category Management UI
     When the admin edits category "Garden" to "Plants" through the UI
     Then the category update message confirms success
     And the category list contains "Plants" and not "Garden"
+
+  @CAT-UI-013 @ui
+  Scenario: Admin cannot edit a missing category
+    When the admin opens the edit page for category ID 99999
+    Then the category not found message is "Category not found"

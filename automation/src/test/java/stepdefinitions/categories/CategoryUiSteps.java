@@ -160,6 +160,11 @@ public class CategoryUiSteps {
         categoryList.openAddCategoryForm();
     }
 
+    @When("the admin opens the edit page for category ID {long}")
+    public void openEditPageForCategoryId(long id) {
+        categoryList.openEditCategory(id);
+    }
+
     @When("the admin creates main category {string} through the UI")
     public void createMainCategoryThroughUi(String name) {
         categoryList.openAddCategoryForm();
@@ -263,6 +268,11 @@ public class CategoryUiSteps {
     @Then("the category name validation message is {string}")
     public void categoryNameValidationMessageIs(String expectedMessage) {
         Assert.assertEquals(expectedMessage, categoryList.categoryNameValidationMessage());
+    }
+
+    @Then("the category not found message is {string}")
+    public void categoryNotFoundMessageIs(String expectedMessage) {
+        Assert.assertEquals(expectedMessage, categoryList.categoryNotFoundMessage());
     }
 
     @Then("the category count is unchanged")

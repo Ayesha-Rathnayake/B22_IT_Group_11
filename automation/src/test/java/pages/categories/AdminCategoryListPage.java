@@ -68,6 +68,16 @@ public class AdminCategoryListPage {
         wait.until(browser -> browser.findElements(By.cssSelector("#parentId option")).size() > 1);
     }
 
+    public void openEditCategory(long id) {
+        signIn();
+        driver.get(BASE_URL + "/admin/categories/edit/" + id);
+        visible(By.cssSelector("[data-testid='category-not-found']"));
+    }
+
+    public String categoryNotFoundMessage() {
+        return visible(By.cssSelector("[data-testid='category-not-found']")).getText();
+    }
+
     public List<String> parentCategoryOptions() {
         return new Select(visible(By.id("parentId"))).getOptions().stream()
                 .map(WebElement::getText)
