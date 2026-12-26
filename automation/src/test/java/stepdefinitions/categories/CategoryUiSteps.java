@@ -92,6 +92,13 @@ public class CategoryUiSteps {
         }
     }
 
+    @Given("a main category named {string} is created as an edit fixture")
+    public void createMainCategoryAsEditFixture(String name) {
+        Assert.assertNull("Main category " + name + " must not pre-exist.",
+                findCategoryId(name, null));
+        createTrackedCategory(name, null);
+    }
+
     @When("the admin opens the category list")
     public void openCategoryList() {
         categoryList.signInAndOpenCategoryList();
@@ -169,6 +176,11 @@ public class CategoryUiSteps {
         trackCreatedCategory(name, parentId);
     }
 
+    @When("the admin edits category {string} to {string} through the UI")
+    public void editCategoryThroughUi(String existingName, String updatedName) {
+        categoryList.editCategory(existingName, updatedName);
+    }
+
     @When("the admin submits the Add Category form with an empty name")
     public void submitAddCategoryFormWithEmptyName() {
         categoryList.openAddCategoryForm();
@@ -217,6 +229,11 @@ public class CategoryUiSteps {
                 categoryList.pageAlertMessage().contains("Category created successfully"));
     }
 
+    @Then("the category update message confirms success")
+    public void categoryUpdateMessageConfirmsSuccess() {
+        Assert.assertEquals("Category updated successfully", categoryList.pageAlertMessage());
+    }
+
     @Then("main category {string} is listed without a parent")
     public void mainCategoryIsListedWithoutParent(String name) {
         categoryList.searchCategories(name);
@@ -231,6 +248,16 @@ public class CategoryUiSteps {
         Assert.assertTrue("Expected subcategory " + name + " in the list.",
                 categoryList.categoryNames().contains(name));
         Assert.assertEquals(parentName, categoryList.parentNameForCategory(name));
+    }
+
+    @Then("the category list contains {string} and not {string}")
+    public void categoryListContainsAndNot(String includedName, String excludedName) {
+        categoryList.searchCategories(includedName);
+        List<String> names = categoryList.categoryNames();
+        Assert.assertTrue("Expected category " + includedName + " in " + names + ".",
+                names.contains(includedName));
+        Assert.assertFalse("Did not expect category " + excludedName + " in " + names + ".",
+                names.contains(excludedName));
     }
 
     @Then("the category name validation message is {string}")
@@ -369,6 +396,11 @@ public class CategoryUiSteps {
     @After("@CAT-UI-008")
     public void cleanCreatedSubcategory(Scenario scenario) {
         cleanCreatedCategoryIds(scenario, "CAT-UI-008");
+    }
+
+    @After("@CAT-UI-012")
+    public void cleanEditedCategory(Scenario scenario) {
+        cleanCreatedCategoryIds(scenario, "CAT-UI-012");
     }
 
     private void trackCreatedCategory(String name, Long parentId) {

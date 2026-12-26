@@ -91,6 +91,27 @@ public class AdminCategoryListPage {
         wait.until(elementToBeClickable(By.id("save-button"))).click();
     }
 
+    public void editCategory(String existingName, String updatedName) {
+        signInAndOpenCategoryList();
+        searchCategories(existingName);
+        WebElement row = driver.findElements(CATEGORY_ROWS).stream()
+                .filter(categoryRow -> categoryRow.findElement(By.cssSelector(".category-name"))
+                        .getText().equals(existingName))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Category " + existingName + " is not visible."));
+        row.findElement(By.cssSelector("a.btn-edit")).click();
+        wait.until(browser ->
+                URI.create(browser.getCurrentUrl()).getPath().startsWith("/admin/categories/edit/"));
+
+        WebElement nameInput = visible(By.id("name"));
+        nameInput.clear();
+        nameInput.sendKeys(updatedName);
+        wait.until(elementToBeClickable(By.id("save-button"))).click();
+        wait.until(browser ->
+                URI.create(browser.getCurrentUrl()).getPath().equals("/admin/categories"));
+        visible(PAGE_ALERT);
+    }
+
     public String pageAlertMessage() {
         return visible(PAGE_ALERT).getText();
     }

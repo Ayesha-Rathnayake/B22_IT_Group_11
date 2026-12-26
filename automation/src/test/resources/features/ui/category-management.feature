@@ -89,3 +89,12 @@ Feature: Category Management UI
     When the admin submits the Add Category form with name "Indoor"
     Then the category name validation message is "Category name already exists"
     And there should be exactly one main category named "Indoor"
+
+  @CAT-UI-012 @ui
+  Scenario: Admin edits Garden and renames it to Plants
+    Given no category named "Garden" exists
+    And no category named "Plants" exists
+    And a main category named "Garden" is created as an edit fixture
+    When the admin edits category "Garden" to "Plants" through the UI
+    Then the category update message confirms success
+    And the category list contains "Plants" and not "Garden"
