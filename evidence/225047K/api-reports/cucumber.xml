@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="13.625" tests="16" skipped="0" failures="0" errors="0">
+<testcase classname="Category Management API" name="Admin retrieves the default category list" time="2.19">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin requests the category list...................................passed
+Then the response status code should be 200.................................passed
+And the category list response should be successful.........................passed
+And the category list should use the default pagination.....................passed
+And categories should be ordered by ID ascending............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin searches categories with a partial name" time="0.701">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin searches categories with "Ind"...............................passed
+Then the response status code should be 200.................................passed
+And the category list response should be successful.........................passed
+And the category list should contain "Indoor" and not "Outdoor".............passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin searches categories case-insensitively" time="0.656">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin searches categories with "INDOOR"............................passed
+Then the response status code should be 200.................................passed
+And the category list response should be successful.........................passed
+And the category list should contain "Indoor" and not "Outdoor".............passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin filters categories by parent" time="1.117">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+And a subcategory named "Cactus" exists under main category "Indoor"........passed
+When the admin filters categories by parent "Indoor"........................passed
+Then the response status code should be 200.................................passed
+And the category list response should be successful.........................passed
+And all category results should belong to parent "Indoor"...................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin sorts categories by parent name ascending" time="2.227">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin requests categories sorted by parent name ascending for CAT-API-020.passed
+Then categories should be sorted by parent name ascending with ID tie-breaks.passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin creates a main category" time="0.309">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin creates main category "Garden"...............................passed
+Then the response status code should be 201.................................passed
+And the category list response should be successful.........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin creates Herbs under Indoor" time="0.864">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin creates subcategory "Herbs" under main category "Indoor".....passed
+Then the response status code should be 201.................................passed
+And the category list response should be successful.........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a category without a name" time="0.153">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin submits a category without a name............................passed
+Then the response status code should be 400.................................passed
+And the validation response should report "Category name is required" for category name.passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a two-character category name" time="0.139">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin creates category "AB"........................................passed
+Then the response status code should be 400.................................passed
+And the validation response should report "Category name must be between 3 and 10 characters" for category name.passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin creates an exactly ten-character category name" time="0.374">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin creates category "Succulents"................................passed
+Then the response status code should be 201.................................passed
+And the category list response should be successful.........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a duplicate main category" time="0.712">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin creates main category "Indoor"...............................passed
+Then the duplicate response should be a conflict............................passed
+And there should be exactly one main category named "Indoor"................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a subcategory used as a parent" time="0.956">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+And a subcategory named "Cactus" exists under main category "Indoor"........passed
+When the admin creates category "Invalid" under subcategory "Cactus"........passed
+Then the parent validation response should report "Parent category must be a main category".passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a category as its own parent" time="0.439">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin assigns category "Garden" as its own parent..................passed
+Then the parent validation response should report "A category cannot be its own parent".passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin rejects a case-insensitive duplicate main category" time="0.723">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+And a main category named "Indoor" exists...................................passed
+When the admin creates main category "indoor"...............................passed
+Then the duplicate response should be a conflict............................passed
+And there should be exactly one main category named "Indoor"................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Client cannot create a category through the admin endpoint" time="0.302">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the client creates category "Client"...................................passed
+Then the authorization response should be forbidden with success false......passed
+And no category named "Client" should have been created.....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Category Management API" name="Admin cannot delete a main category with two subcategories" time="1.433">
+<system-out><![CDATA[
+Given the Category Management API is available..............................passed
+When the admin deletes main category "Garden" with two subcategories........passed
+Then the deletion conflict should report "Category cannot be deleted because it has 2 sub-categories.".passed
+]]></system-out>
+</testcase>
+</testsuite>
