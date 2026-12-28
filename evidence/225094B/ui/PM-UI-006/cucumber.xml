@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="6.922" tests="1" skipped="0" failures="0" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin can sort plants by price in ascending order" time="6.631">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin sorts the plant list by price in ascending order.............passed
+Then plant prices should be displayed in ascending order....................passed
+]]></system-out>
+</testcase>
+</testsuite>
