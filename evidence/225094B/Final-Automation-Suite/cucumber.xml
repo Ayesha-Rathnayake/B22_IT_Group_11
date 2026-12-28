@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="67.936" tests="33" skipped="0" failures="5" errors="0">
+<testcase classname="Admin Plant Management API" name="Admin successfully creates a plant with valid data" time="2.675">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin creates a unique plant with category 4, price 12.50 and quantity 10.passed
+Then the admin plant creation status code should be 201.....................passed
+And the admin plant creation message should be "Plant created successfully".passed
+And the created plant details should match the submitted data...............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject plant creation when the name is empty" time="0.263">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin submits a plant with an empty name...........................passed
+Then the admin plant creation status code should be 400.....................passed
+And the admin plant validation error for "name" should be "Plant name is required".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject plant creation when the price exceeds the maximum" time="0.242">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin creates a unique plant with category 4, price 10000.01 and quantity 5.passed
+Then the admin plant creation status code should be 400.....................passed
+And the admin plant validation error for "price" should be "Price cannot exceed 10000.00".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject plant creation when the quantity is negative" time="0.207">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin creates a unique plant with category 4, price 10 and quantity -1.passed
+Then the admin plant creation status code should be 400.....................passed
+And the admin plant validation error for "quantity" should be "Quantity cannot be negative".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject plant creation using a main category" time="0.216">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin creates a unique plant with category 1, price 10 and quantity 5.passed
+Then the admin plant creation status code should be 400.....................passed
+And the admin plant validation error for "categoryId" should be "Category must be a sub-category".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject duplicate plant names regardless of letter case" time="0.269">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+And the admin has created a plant for duplicate name testing................passed
+When the admin attempts to create the same plant name in uppercase..........passed
+Then the admin plant creation status code should be 409.....................passed
+And the admin plant validation error for "name" should be "Plant name already exists".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Guest cannot retrieve the admin plant list" time="0.038">
+<system-out><![CDATA[
+Given a "Guest" role for admin plant API requests...........................passed
+When the user requests the admin plant list.................................passed
+Then the admin plant API status code should be 401..........................passed
+And the admin plant API message should be "Authentication required".........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Client cannot retrieve the admin plant list" time="0.174">
+<system-out><![CDATA[
+Given a "Client" role for admin plant API requests..........................passed
+When the user requests the admin plant list.................................passed
+Then the admin plant API status code should be 403..........................passed
+And the admin plant API message should be "You do not have permission to access this resource".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin retrieves all plant records correctly across paginated responses" time="0.437">
+<failure type="java.lang.AssertionError" message="Plant records skipped during pagination. Missing IDs: [18] expected:&lt;25&gt; but was:&lt;24&gt;">
+<![CDATA[java.lang.AssertionError: Plant records skipped during pagination. Missing IDs: [18] expected:<25> but was:<24>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.plants.management.AdminPlantApiSteps.verifyAllPaginatedRecords(AdminPlantApiSteps.java:509)
+	at ✽.all plant records should appear exactly once across the paginated responses(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementAPI.feature:75)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin retrieves the complete plant list and every page of size 10..passed
+Then all plant records should appear exactly once across the paginated responses.failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin searches for plants regardless of letter case" time="0.18">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin searches for plants using "SNAKE"............................passed
+Then the admin plant API status code should be 200..........................passed
+And the plant search should return only "Snake Plant".......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin cannot retrieve a nonexistent plant" time="0.141">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin requests plant ID 999999.....................................passed
+Then the admin plant API status code should be 404..........................passed
+And the admin plant API message should be "Plant not found".................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin successfully updates a plant with valid data" time="0.348">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+And the admin has created a plant for modification testing..................passed
+When the admin updates the test plant with price 15.75 and quantity 3.......passed
+Then the admin plant API status code should be 200..........................passed
+And the admin plant update message should be "Plant updated successfully"...passed
+And the updated plant details should match the submitted data...............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin successfully deletes a plant without sales records" time="0.195">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+And the admin has created a plant for modification testing..................passed
+When the admin deletes the test plant.......................................passed
+Then the admin plant API status code should be 200..........................passed
+And the admin plant deletion message should be "Plant deleted successfully".passed
+And the deleted plant should no longer exist................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Admin cannot delete a plant with existing sales records" time="0.18">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+And the existing sold plant has ID 14.......................................passed
+When the admin attempts to delete the existing sold plant...................passed
+Then the admin plant API status code should be 409..........................passed
+And the admin plant API message should be "Plant cannot be deleted because it has sales records.".passed
+And the existing sold plant should remain available.........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Filtering plants by a nonexistent category returns an empty list" time="0.14">
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin filters plants using category ID 9999........................passed
+Then the admin plant API status code should be 200..........................passed
+And the filtered plant list should be empty.................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management API" name="Reject plant creation when price is zero" time="0.159">
+<failure type="java.lang.AssertionError" message="Unexpected response status code expected:&lt;400&gt; but was:&lt;201&gt;">
+<![CDATA[java.lang.AssertionError: Unexpected response status code expected:<400> but was:<201>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.plants.management.AdminPlantApiSteps.verifyStatusCode(AdminPlantApiSteps.java:136)
+	at ✽.the admin plant creation status code should be 400(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementAPI.feature:136)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an authenticated admin for plant management...........................passed
+When the admin creates a unique plant with category 4, price 0 and quantity 76.passed
+Then the admin plant creation status code should be 400.....................failed
+And the admin plant validation error for "price" should be "Price must be greater than 0".skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can see the Low badge for a plant with quantity 4" time="2.372">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 4 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should display a Low badge beside quantity 4.........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can view all plant records across paginated pages" time="4.706">
+<failure type="java.lang.AssertionError" message="Plant records are missing from the paginated list expected:&lt;25&gt; but was:&lt;24&gt;">
+<![CDATA[java.lang.AssertionError: Plant records are missing from the paginated list expected:<25> but was:<24>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyPlantPaginationCompleteness(AdminPlantUiSteps.java:338)
+	at ✽.the plant list should display all records without skipping or duplicating plants(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:18)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin navigates through all pages of the plant list................passed
+Then the plant list should display all records without skipping or duplicating plants.failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can search plants regardless of letter case" time="2.696">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "SNAKE"........................passed
+Then only the plant "Snake Plant" should be displayed.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin sees an empty result when searching for a nonexistent plant" time="2.684">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "NonexistentPlantXYZ"..........passed
+Then no matching plants should be displayed.................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can filter plants using a main category" time="5.165">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin filters the plant list by main category "Indoor".............passed
+Then all displayed plants should belong to main category "Indoor"...........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can sort plants by price in ascending order" time="4.72">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin sorts the plant list by price in ascending order.............passed
+Then plant prices should be displayed in ascending order....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can select only subcategories when adding a plant" time="2.426">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin opens the Add Plant form to verify categories................passed
+Then only subcategories should be available in the plant category dropdown..passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can create a plant using valid details" time="4.01">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "12.50" and quantity "10".passed
+Then the new plant should be created successfully through the UI............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with a name shorter than three characters" time="2.766">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "short" name, category 4, price "12.50" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "name" as "Plant name must be between 3 and 25 characters".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant using a duplicate name" time="3.445">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin submits the Add Plant form with "duplicate" name, category 4, price "12.50" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "name" as "Plant name already exists".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with a price above the maximum" time="2.811">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "10000.01" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "price" as "Price cannot exceed 10000.00".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with negative quantity" time="2.975">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "12.50" and quantity "-1".passed
+Then the Add Plant form should reject the submission with error for "quantity" as "Quantity cannot be negative".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can update a plant using valid details" time="4.728">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin updates the UI test plant with price "15.75" and quantity "3".passed
+Then the plant should be updated successfully through the UI................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can delete a plant without sales records" time="4.804">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin deletes the UI test plant through the plant list.............passed
+Then the plant should be deleted successfully through the UI................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot delete a plant with existing sales records" time="5.03">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+And the existing UI sold plant has ID 14....................................passed
+When the admin attempts to delete the sold plant through the UI.............passed
+Then deletion of the sold plant should be rejected..........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with zero price" time="3.474">
+<failure type="org.junit.ComparisonFailure" message="Invalid plant submission should not be accepted expected:&lt;/admin/plants[/add]&gt; but was:&lt;/admin/plants[]&gt;">
+<![CDATA[org.junit.ComparisonFailure: Invalid plant submission should not be accepted expected:</admin/plants[/add]> but was:</admin/plants[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyAddPlantValidationError(AdminPlantUiSteps.java:993)
+	at ✽.the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0"(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:134)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "0" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0".failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin should not see the Low badge for a plant with quantity 5" time="2.747">
+<failure type="java.lang.AssertionError" message="Low badge should not be displayed for quantity 5">
+<![CDATA[java.lang.AssertionError: Low badge should not be displayed for quantity 5
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyNoLowStockBadge(AdminPlantUiSteps.java:1344)
+	at ✽.the UI test plant should not display a Low badge beside quantity 5(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:143)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an admin plant exists with quantity 5 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should not display a Low badge beside quantity 5.....failed
+]]></system-out>
+</testcase>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="7.349" tests="1" skipped="0" failures="1" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin should not see the Low badge for a plant with quantity 5" time="7.2">
+<failure type="java.lang.AssertionError" message="Low badge should not be displayed for quantity 5">
+<![CDATA[java.lang.AssertionError: Low badge should not be displayed for quantity 5
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyNoLowStockBadge(AdminPlantUiSteps.java:209)
+	at ✽.the UI test plant should not display a Low badge beside quantity 5(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:17)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an admin plant exists with quantity 5 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should not display a Low badge beside quantity 5.....failed
+]]></system-out>
+</testcase>
+</testsuite>

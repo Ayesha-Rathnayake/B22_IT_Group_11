@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="6.109" tests="1" skipped="0" failures="0" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin can see the Low badge for a plant with quantity 4" time="5.86">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 4 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should display a Low badge beside quantity 4.........passed
+]]></system-out>
+</testcase>
+</testsuite>
