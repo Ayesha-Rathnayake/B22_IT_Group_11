@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="13.526" tests="16" skipped="0" failures="2" errors="0">
+<testcase classname="Client registration API" name="Successful registration with minimum username length" time="3.708">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration username has exactly 4 characters......................passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 201.........................passed
+And the registration response message should be "Registration successful. Please log in.".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Reject registration with a three-character username" time="0.067">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration field "username" is "abc"..............................passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 400.........................passed
+And the registration error for "username" should be "Username must be between 4 and 20 characters".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Reject registration when password has no uppercase letter" time="0.041">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration field "password" is "secret@123".......................passed
+And the registration field "confirmPassword" is "secret@123"................passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 400.........................passed
+And the registration error for "password" should be "Password must contain at least one uppercase letter, one lowercase letter and one number".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Reject registration when passwords do not match" time="0.056">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration field "password" is "Secret@123".......................passed
+And the registration field "confirmPassword" is "Secret@124"................passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 400.........................passed
+And the registration error for "confirmPassword" should be "Passwords do not match".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Reject registration when email has no at symbol" time="0.063">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration field "email" is "nimal.silva05example.com"............passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 400.........................passed
+And the registration error for "email" should be "Please enter a valid email address".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Reject duplicate username regardless of letter case" time="0.203">
+<system-out><![CDATA[
+Given an existing registered client with a lowercase username...............passed
+And a registration request using the existing username in uppercase.........passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 409.........................passed
+And the registration error for "username" should be "Username is already taken".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client registration API" name="Prevent unauthorized Admin account creation" time="0.168">
+<system-out><![CDATA[
+Given a valid client registration request...................................passed
+And the registration field "role" is "ADMIN"................................passed
+When the guest submits the registration request.............................passed
+Then the registration response status should be 201.........................passed
+And the registration response message should be "Registration successful. Please log in.".passed
+And the registered account should have the CLIENT role......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Successfully purchase a plant within available stock" time="2.311">
+<failure type="java.lang.AssertionError" message="Database stock is incorrect expected:&lt;9&gt; but was:&lt;10&gt;">
+<![CDATA[java.lang.AssertionError: Database stock is incorrect expected:<9> but was:<10>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.clients.ClientPurchaseApiSteps.verifyStock(ClientPurchaseApiSteps.java:288)
+	at ✽.the test plant stock should be 9(file:///C:/Users/Admin/Projects/Repo/B22_IT_Group_11/automation/src/test/resources/features/224157N/purchases/ClientPurchasesAPI.feature:15)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 10............................passed
+And the purchase API requester is "Client"..................................passed
+When the requester purchases 1 unit of the test plant.......................passed
+Then the purchase response status should be 201.............................passed
+And the purchase response success should be true............................passed
+And the purchase response message should be "Purchase completed successfully.".passed
+And the purchase response should contain the correct purchase details.......passed
+And the new purchase should appear in the client's purchase history.........passed
+And the test plant stock should be 9........................................failed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase when quantity exceeds available stock" time="1.287">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 3.............................passed
+And the purchase API requester is "Client"..................................passed
+When the requester purchases 4 units of the test plant......................passed
+Then the purchase response status should be 400.............................passed
+And the purchase response success should be false...........................passed
+And the purchase error for "quantity" should be "Only 3 items available in stock".passed
+And the test plant stock should be 3........................................passed
+And no new sale should exist for the test plant.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase of an out-of-stock plant" time="1.247">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 0.............................passed
+And the purchase API requester is "Client"..................................passed
+When the requester purchases 1 unit of the test plant.......................passed
+Then the purchase response status should be 409.............................passed
+And the purchase response success should be false...........................passed
+And the purchase response message should be "This plant is out of stock"....passed
+And the test plant stock should be 0........................................passed
+And no new sale should exist for the test plant.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase with zero quantity" time="1.065">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 10............................passed
+And the purchase API requester is "Client"..................................passed
+When the requester purchases 0 units of the test plant......................passed
+Then the purchase response status should be 400.............................passed
+And the purchase response success should be false...........................passed
+And the purchase error for "quantity" should be "Quantity must be greater than 0".passed
+And the test plant stock should be 10.......................................passed
+And no new sale should exist for the test plant.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase without an authentication token" time="0.635">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 10............................passed
+And the purchase API requester is "Guest"...................................passed
+When the requester purchases 1 unit of the test plant.......................passed
+Then the purchase response status should be 401.............................passed
+And the purchase response success should be false...........................passed
+And the purchase response message should be "Authentication required".......passed
+And the test plant stock should be 10.......................................passed
+And no new sale should exist for the test plant.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase using an Admin token" time="0.722">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 10............................passed
+And the purchase API requester is "Admin"...................................passed
+When the requester purchases 1 unit of the test plant.......................passed
+Then the purchase response status should be 403.............................passed
+And the purchase response success should be false...........................passed
+And the purchase response message should be "You do not have permission to access this resource".passed
+And the test plant stock should be 10.......................................passed
+And no new sale should exist for the test plant.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Retrieve purchases with the newest purchase first" time="0.616">
+<system-out><![CDATA[
+Given a purchase test plant exists with stock 10............................passed
+And the purchase API requester is "Client"..................................passed
+And the client has purchased 1 unit followed by 3 units of the test plant...passed
+When the client retrieves purchase history without query parameters.........passed
+Then the purchase response status should be 200.............................passed
+And the purchase response success should be true............................passed
+And the purchase response message should be "Purchases retrieved successfully".passed
+And the newest test purchase should appear first with quantity 3............passed
+And the purchase history should be sorted by purchase date descending.......passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Reject purchase history request with invalid page size" time="0.137">
+<system-out><![CDATA[
+Given the purchase API requester is "Client"................................passed
+When the client retrieves purchase history with page 1 and size 101.........passed
+Then the purchase response status should be 400.............................passed
+And the purchase response success should be false...........................passed
+And the purchase response message should be "Size must be between 1 and 100".passed
+]]></system-out>
+</testcase>
+<testcase classname="Client purchases API" name="Retrieve only purchases belonging to the authenticated client" time="0.292">
+<failure type="java.lang.AssertionError" message="Unauthorized purchase IDs returned: [2, 4]">
+<![CDATA[java.lang.AssertionError: Unauthorized purchase IDs returned: [2, 4]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at stepdefinitions.clients.ClientPurchaseApiSteps.verifyPurchaseOwnership(ClientPurchaseApiSteps.java:517)
+	at ✽.all returned purchase IDs should belong to the authenticated client(file:///C:/Users/Admin/Projects/Repo/B22_IT_Group_11/automation/src/test/resources/features/224157N/purchases/ClientPurchasesAPI.feature:99)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the purchase API requester is "Client"................................passed
+And purchase records belonging to another client exist in the database......passed
+When the client retrieves all pages of purchase history.....................passed
+Then the purchase response status should be 200.............................passed
+And the purchase response success should be true............................passed
+And all returned purchase IDs should belong to the authenticated client.....failed
+And the returned purchase IDs should match the client's database purchase IDs.skipped
+]]></system-out>
+</testcase>
+</testsuite>
