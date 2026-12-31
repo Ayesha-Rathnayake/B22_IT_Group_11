@@ -66,4 +66,24 @@ public class UserManagementApiClient {
         return request(token)
                 .patch(USERS_ENDPOINT + "/" + userId + "/activate");
     }
+
+    public Response registerClient(String username, String fullName,
+                                   String email, String password) {
+
+        Map<String, String> requestBody = Map.of(
+                "username", username,
+                "fullName", fullName,
+                "email", email,
+                "password", password,
+                "confirmPassword", password
+        );
+
+        return given()
+                .baseUri(BASE_URL)
+                .contentType("application/json")
+                .accept("application/json")
+                .body(requestBody)
+                .when()
+                .post("/api/client/public/auth/register");
+    }
 }
