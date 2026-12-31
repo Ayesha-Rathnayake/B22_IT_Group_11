@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="75.857" tests="16" skipped="0" failures="2" errors="0">
+<testcase classname="Admin Dashboard UI" name="AD-UI-013 - Verify main category and sub-category summary counts" time="3.898">
+<system-out><![CDATA[
+Given the 224140G admin is signed in........................................passed
+Given the 224140G fixture "AD-UI-013" is prepared...........................passed
+When the 224140G admin checks the Category Management records...............passed
+And the 224140G admin opens Dashboard.......................................passed
+Then the 224140G category summary matches the category records..............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Dashboard UI" name="AD-UI-014 - Verify total plant and low-stock plant counts" time="2.876">
+<system-out><![CDATA[
+Given the 224140G admin is signed in........................................passed
+Given the 224140G fixture "AD-UI-014" is prepared...........................passed
+When the 224140G admin checks the Plant Management records..................passed
+And the 224140G admin opens Dashboard.......................................passed
+Then the 224140G plant summary matches the plant records....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Dashboard UI" name="AD-UI-015 - Verify total sales count and revenue" time="2.926">
+<system-out><![CDATA[
+Given the 224140G admin is signed in........................................passed
+Given the 224140G fixture "AD-UI-015" is prepared...........................passed
+When the 224140G admin checks the Sales Management records..................passed
+And the 224140G admin opens Dashboard.......................................passed
+Then the 224140G sales summary matches the sales records....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Dashboard UI" name="AD-UI-016 - Verify View Users button navigates to User Management" time="2.594">
+<failure type="org.junit.ComparisonFailure" message="View Users must navigate to User Management expected:&lt;/admin/[user]s&gt; but was:&lt;/admin/[plant]s&gt;">
+<![CDATA[org.junit.ComparisonFailure: View Users must navigate to User Management expected:</admin/[user]s> but was:</admin/[plant]s>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.admin.AdminUiSteps.verifyUserManagementDestination(AdminUiSteps.java:763)
+	at ✽.the 224140G User Management destination is correct(file:///Users/nithakshidishara/Desktop/B22_IT_Group_11/automation/src/test/resources/features/224140G/admin-dashboard/AdminDashboardUI.feature:33)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the 224140G admin is signed in........................................passed
+Given the 224140G fixture "AD-UI-016" is prepared...........................passed
+When the 224140G admin opens Dashboard......................................passed
+And the 224140G admin selects View users....................................passed
+Then the 224140G User Management destination is correct.....................failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-001 - Verify only Client accounts are displayed with all required details" time="2.596">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+When the admin opens the User Management page...............................passed
+Then only the Client account "user" should be displayed.....................passed
+And all required user table columns should be displayed.....................passed
+And the Client account details should be displayed correctly................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-002 - Verify pagination displays a maximum of 10 Client users per page" time="5.37">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given exactly 11 Client accounts exist for pagination testing...............passed
+When the admin opens the User Management page...............................passed
+Then the first page should display 10 Client users..........................passed
+When the admin navigates to the next user page..............................passed
+Then the second page should display 1 Client user...........................passed
+When the admin navigates to the previous user page..........................passed
+Then the first page should display 10 Client users..........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-003 - Search by partial username case-insensitively" time="4.157">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-003" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin searches for "UsE"....................................passed
+Then the 224140G displayed usernames are "user".............................passed
+When the 224140G admin clears the search....................................passed
+Then the 224140G displayed usernames are "user,customer01"..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-004 - Search by partial email case-insensitively" time="4.129">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-004" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin searches for "QATRAINING".............................passed
+Then the 224140G displayed usernames are "user".............................passed
+And the 224140G displayed email of "user" is "user@qatraining.local"........passed
+When the 224140G admin clears the search....................................passed
+Then the 224140G displayed usernames are "user,customer01"..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-005 - Search with no matching users" time="3.854">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-005" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin searches for "zzzz999"................................passed
+Then the 224140G user list is empty with message "No users found"...........passed
+When the 224140G admin clears the search....................................passed
+Then the 224140G displayed usernames are "user".............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-006 - Filter active Client accounts" time="4.293">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-006" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin filters status "ACTIVE"...............................passed
+Then the 224140G displayed usernames are "user".............................passed
+And the 224140G account "user" is "Active" with badge "success" and action "deactivate".passed
+When the 224140G admin filters status "ALL".................................passed
+Then the 224140G displayed usernames are "user,customer01"..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-007 - Filter inactive Client accounts" time="4.154">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-007" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin filters status "INACTIVE".............................passed
+Then the 224140G displayed usernames are "customer01".......................passed
+And the 224140G account "customer01" is "Inactive" with badge "secondary" and action "activate".passed
+When the 224140G admin filters status "ALL".................................passed
+Then the 224140G displayed usernames are "user,customer01"..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-008 - Sort Client accounts by username ascending and descending" time="4.226">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-008" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+And the 224140G admin sorts username "ascending"............................passed
+Then the 224140G username order is "alice,bobby,charlie"....................passed
+When the 224140G admin sorts username "descending"..........................passed
+Then the 224140G username order is "charlie,bobby,alice"....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-009 - Default registered date descending sort" time="3.111">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-009" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+Then the 224140G registered date default order is correct...................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-010 - Confirm deactivation of an active Client" time="4.248">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-010" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+Then the 224140G account "user" is "Active" with badge "success" and action "deactivate".passed
+When the 224140G admin requests deactivation of "user"......................passed
+Then the 224140G confirmation message is "Are you sure you want to deactivate user?".passed
+When the 224140G admin confirms deactivation................................passed
+Then the 224140G success message is "User deactivated successfully."........passed
+And the 224140G account "user" is "Inactive" with badge "secondary" and action "activate".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-011 - Cancel deactivation without changing Client status" time="19.67">
+<failure type="org.junit.ComparisonFailure" message="Incorrect account status for user expected:&lt;[A]ctive&gt; but was:&lt;[Ina]ctive&gt;">
+<![CDATA[org.junit.ComparisonFailure: Incorrect account status for user expected:<[A]ctive> but was:<[Ina]ctive>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.admin.AdminUiSteps.verifyAccountStatus(AdminUiSteps.java:292)
+	at ✽.the 224140G account "user" is "Active" with badge "success" and action "deactivate"(file:///Users/nithakshidishara/Desktop/B22_IT_Group_11/automation/src/test/resources/features/224140G/user-management/UserManagementUI.feature:106)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-011" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+Then the 224140G account "user" is "Active" with badge "success" and action "deactivate".passed
+When the 224140G admin requests deactivation of "user"......................passed
+Then the 224140G confirmation message is "Are you sure you want to deactivate user?".passed
+When the 224140G admin cancels deactivation.................................passed
+Then the 224140G account "user" is "Active" with badge "success" and action "deactivate".failed
+And the 224140G cancelled account details remain unchanged..................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin User Management UI" name="UM-UI-012 - Activate inactive Client without confirmation" time="3.556">
+<system-out><![CDATA[
+Given the admin is signed in for user management UI.........................passed
+Given the 224140G fixture "UM-UI-012" is prepared...........................passed
+When the 224140G admin opens Users..........................................passed
+Then the 224140G account "user" is "Inactive" with badge "secondary" and action "activate".passed
+When the 224140G admin activates "user".....................................passed
+Then the 224140G success message is "User activated successfully."..........passed
+And the 224140G account "user" is "Active" with badge "success" and action "deactivate".passed
+And the 224140G confirmation dialog is not displayed........................passed
+]]></system-out>
+</testcase>
+</testsuite>
