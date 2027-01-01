@@ -9,7 +9,7 @@ Feature: Plant details and guest checkout navigation
     And the details show a green "In Stock" badge with Buy enabled
     And the details link reads "Back to Catalog"
 
-  @PC-UI-013 @positive
+  @PC-UI-013 @seeded @positive
   Scenario: A client can return from details to the catalog
     Given a signed-in client views the plant catalog
     When the visitor goes directly to plant 1

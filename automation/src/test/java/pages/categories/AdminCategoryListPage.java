@@ -148,7 +148,7 @@ public class AdminCategoryListPage {
         signInAndOpenCategoryList();
         searchCategories(name);
         WebElement row = categoryRow(name);
-        long id = Long.parseLong(row.getAttribute("data-id"));
+        long id = Long.parseLong(row.getDomAttribute("data-id"));
         row.findElement(By.cssSelector("button.btn-delete")).click();
         visible(CONFIRM_DIALOG);
         return id;
