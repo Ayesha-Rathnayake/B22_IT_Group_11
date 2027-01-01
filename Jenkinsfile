@@ -56,9 +56,9 @@ if errorlevel 1 (
 
 echo Checking Chrome...
 set "CHROME_FOUND="
-if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "CHROME_FOUND=1"
-if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME_FOUND=1"
-if defined LOCALAPPDATA if exist "%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe" set "CHROME_FOUND=1"
+if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_FOUND=1"
+if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_FOUND=1"
+if defined LOCALAPPDATA if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_FOUND=1"
 if not defined CHROME_FOUND (
     echo Chrome was not found in its standard Windows installation locations.
     exit /b 1
