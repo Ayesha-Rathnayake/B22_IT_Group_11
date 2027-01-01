@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="10.071" tests="1" skipped="0" failures="1" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin can view all plant records across paginated pages" time="9.931">
+<failure type="java.lang.AssertionError" message="Plant records are missing from the paginated list expected:&lt;25&gt; but was:&lt;24&gt;">
+<![CDATA[java.lang.AssertionError: Plant records are missing from the paginated list expected:<25> but was:<24>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyPlantPaginationCompleteness(AdminPlantUiSteps.java:335)
+	at ✽.the plant list should display all records without skipping or duplicating plants(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:18)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin navigates through all pages of the plant list................passed
+Then the plant list should display all records without skipping or duplicating plants.failed
+]]></system-out>
+</testcase>
+</testsuite>

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="154.318" tests="17" skipped="0" failures="2" errors="0">
+<testcase classname="Admin application header" name="Display the correctly spelled Admin application name" time="6.825">
+<failure type="org.junit.ComparisonFailure" message="expected:&lt;QA Tra[i]ning App · Admin&gt; but was:&lt;QA Tra[]ning App · Admin&gt;">
+<![CDATA[org.junit.ComparisonFailure: expected:<QA Tra[i]ning App · Admin> but was:<QA Tra[]ning App · Admin>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at stepdefinitions.sales.SalesUiSteps.header(SalesUiSteps.java:244)
+	at ✽.the Admin header should display "QA Training App · Admin"(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/AdminHeaderUI.feature:8)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an admin is signed in for sales UI....................................passed
+Then the Admin header should display "QA Training App · Admin"..............failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Sell a plant using a valid quantity" time="13.538">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "3".....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI should return to the Sales list...........................passed
+And the sales UI success message should be "Sale completed successfully"....passed
+And the sales UI test sale should show quantity 3 and total 75.00 with customer Admin.passed
+And the most recent sales UI test sale should be the first row..............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Display only in-stock plants sorted by name" time="7.384">
+<system-out><![CDATA[
+Given sales UI dropdown fixtures with stocks 10, 0, 4 and 5.................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+Then the sales dropdown should contain only in-stock plants in alphabetical order.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Require a plant to be selected" time="7.596">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin leaves the sales plant unselected.............................passed
+And the admin enters sales quantity "1".....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI "plantId" field should show "Plant is required"...........passed
+And no sale should be created by the empty plant form.......................passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Require a quantity" time="11.805">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity ""......................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI "quantity" field should show "Quantity is required".......passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Reject zero quantity" time="9.866">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "0".....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI "quantity" field should show "Quantity must be greater than 0".passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Reject decimal quantity" time="9.063">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "2.5"...................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI "quantity" field should show "Quantity must be a whole number".passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Reject quantity greater than stock" time="8.214">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "11"....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI "quantity" field should show "Only 10 items available in stock".passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Sell the entire stock and remove plant from dropdown" time="7.92">
+<system-out><![CDATA[
+Given a sales UI test plant "Cactus" with stock 4...........................passed
+And a second sales UI control plant with stock 1............................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "4".....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI should return to the Sales list...........................passed
+And the sales UI success message should be "Sale completed successfully"....passed
+And the sold-out sales UI test plant should no longer be in the dropdown....passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Verify stock reduction in the Plants list" time="8.859">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "3".....................................passed
+And the admin clicks Sell...................................................passed
+Then the sales UI should return to the Sales list...........................passed
+And the sales UI success message should be "Sale completed successfully"....passed
+And the Plants list should display stock 7 for the sales UI test plant......passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Cancel a sale without modifying stock" time="6.558">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sell Plant page....................................passed
+And the admin selects the sales UI test plant...............................passed
+And the admin enters sales quantity "2".....................................passed
+And the admin cancels the sale..............................................passed
+Then the sales UI should return to the Sales list...........................passed
+And the sales UI test plant should have stock 10 and no sale................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Display sales columns and total price with latest sales first" time="7.156">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has an admin sale of 3 units....................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+Then the sales list should show the required columns and descending sold dates.passed
+And the sales UI test sale should show quantity 3 and total 75.00 with customer Admin.passed
+And the most recent sales UI test sale should be the first row..............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Search for Admin sales without case sensitivity" time="11.75">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has an admin sale of 2 units....................passed
+And the sales UI test plant has a client purchase of 1 units................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+And the admin searches sales for "ADMIN"....................................passed
+Then the visible sales should belong only to "Admin"........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Filter the sales list by Client customer type" time="10.918">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has a client purchase of 2 units................passed
+And the sales UI test plant has an admin sale of 1 units....................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+And the admin filters sales by customer type "Client".......................passed
+Then the visible sales should belong only to "Client".......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Reject a reversed sold date range" time="8.399">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has an admin sale of 2 units....................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+And the admin enters sales dates from "2026-11-20" to "2026-11-10"..........passed
+Then the Sales list should display the SRS reversed-date validation message and keep its results.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Delete a sale after confirmation and restore stock" time="10.029">
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has an admin sale of 3 units....................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+And the admin finds and confirms deletion of the sales UI test sale.........passed
+Then the sales UI success message should be "Sale deleted successfully".....passed
+And the deleted sales UI test sale should be absent.........................passed
+And the Plants list should display stock 10 for the sales UI test plant.....passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management UI" name="Display an empty result for 29 February 2024 without an error" time="7.812">
+<failure type="org.junit.ComparisonFailure" message="No application error should be displayed expected:&lt;[]&gt; but was:&lt;[Unexpected server error]&gt;">
+<![CDATA[org.junit.ComparisonFailure: No application error should be displayed expected:<[]> but was:<[Unexpected server error]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.sales.SalesUiSteps.leapDay(SalesUiSteps.java:237)
+	at ✽.the leap day sales list should show No sales found without a server error(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/SalesManagementUI.feature:177)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a sales UI test plant "Aloe Vera" with stock 10.......................passed
+And the sales UI test plant has an admin sale of 2 units....................passed
+And an admin is signed in for sales UI......................................passed
+When the admin opens the Sales list.........................................passed
+And the admin enters sales dates from "2024-02-29" to "2024-02-29"..........passed
+Then the leap day sales list should show No sales found without a server error.failed
+]]></system-out>
+</testcase>
+</testsuite>

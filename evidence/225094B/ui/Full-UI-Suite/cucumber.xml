@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="71.101" tests="17" skipped="0" failures="3" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin can see the Low badge for a plant with quantity 4" time="5.038">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 4 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should display a Low badge beside quantity 4.........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can view all plant records across paginated pages" time="5.024">
+<failure type="java.lang.AssertionError" message="Plant records are missing from the paginated list expected:&lt;25&gt; but was:&lt;24&gt;">
+<![CDATA[java.lang.AssertionError: Plant records are missing from the paginated list expected:<25> but was:<24>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyPlantPaginationCompleteness(AdminPlantUiSteps.java:338)
+	at ✽.the plant list should display all records without skipping or duplicating plants(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:18)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin navigates through all pages of the plant list................passed
+Then the plant list should display all records without skipping or duplicating plants.failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can search plants regardless of letter case" time="2.729">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "SNAKE"........................passed
+Then only the plant "Snake Plant" should be displayed.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin sees an empty result when searching for a nonexistent plant" time="2.633">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "NonexistentPlantXYZ"..........passed
+Then no matching plants should be displayed.................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can filter plants using a main category" time="5.015">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin filters the plant list by main category "Indoor".............passed
+Then all displayed plants should belong to main category "Indoor"...........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can sort plants by price in ascending order" time="7.343">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin sorts the plant list by price in ascending order.............passed
+Then plant prices should be displayed in ascending order....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can select only subcategories when adding a plant" time="2.39">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin opens the Add Plant form to verify categories................passed
+Then only subcategories should be available in the plant category dropdown..passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can create a plant using valid details" time="4.609">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "12.50" and quantity "10".passed
+Then the new plant should be created successfully through the UI............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with a name shorter than three characters" time="2.648">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "short" name, category 4, price "12.50" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "name" as "Plant name must be between 3 and 25 characters".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant using a duplicate name" time="3.419">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin submits the Add Plant form with "duplicate" name, category 4, price "12.50" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "name" as "Plant name already exists".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with a price above the maximum" time="3.61">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "10000.01" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "price" as "Price cannot exceed 10000.00".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with negative quantity" time="3.378">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "12.50" and quantity "-1".passed
+Then the Add Plant form should reject the submission with error for "quantity" as "Quantity cannot be negative".passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can update a plant using valid details" time="5.62">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin updates the UI test plant with price "15.75" and quantity "3".passed
+Then the plant should be updated successfully through the UI................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can delete a plant without sales records" time="5.614">
+<system-out><![CDATA[
+Given an admin plant exists with quantity 10 for UI testing.................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin deletes the UI test plant through the plant list.............passed
+Then the plant should be deleted successfully through the UI................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot delete a plant with existing sales records" time="5.434">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+And the existing UI sold plant has ID 14....................................passed
+When the admin attempts to delete the sold plant through the UI.............passed
+Then deletion of the sold plant should be rejected..........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with zero price" time="3.449">
+<failure type="org.junit.ComparisonFailure" message="Invalid plant submission should not be accepted expected:&lt;/admin/plants[/add]&gt; but was:&lt;/admin/plants[]&gt;">
+<![CDATA[org.junit.ComparisonFailure: Invalid plant submission should not be accepted expected:</admin/plants[/add]> but was:</admin/plants[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyAddPlantValidationError(AdminPlantUiSteps.java:993)
+	at ✽.the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0"(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:134)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "0" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0".failed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin should not see the Low badge for a plant with quantity 5" time="2.824">
+<failure type="java.lang.AssertionError" message="Low badge should not be displayed for quantity 5">
+<![CDATA[java.lang.AssertionError: Low badge should not be displayed for quantity 5
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyNoLowStockBadge(AdminPlantUiSteps.java:1344)
+	at ✽.the UI test plant should not display a Low badge beside quantity 5(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:143)
+]]>
+</failure>
+<system-out><![CDATA[
+Given an admin plant exists with quantity 5 for UI testing..................passed
+And the admin is signed in for plant management UI..........................passed
+When the admin opens and searches the plant list for the UI test plant......passed
+Then the UI test plant should not display a Low badge beside quantity 5.....failed
+]]></system-out>
+</testcase>
+</testsuite>

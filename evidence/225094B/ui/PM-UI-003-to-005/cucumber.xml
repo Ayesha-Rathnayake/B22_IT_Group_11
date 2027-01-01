@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="11.481" tests="3" skipped="0" failures="0" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin can search plants regardless of letter case" time="3.937">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "SNAKE"........................passed
+Then only the plant "Snake Plant" should be displayed.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin sees an empty result when searching for a nonexistent plant" time="3.219">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin searches the plant list using "NonexistentPlantXYZ"..........passed
+Then no matching plants should be displayed.................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Plant Management UI" name="Admin can filter plants using a main category" time="3.991">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin filters the plant list by main category "Indoor".............passed
+Then all displayed plants should belong to main category "Indoor"...........passed
+]]></system-out>
+</testcase>
+</testsuite>

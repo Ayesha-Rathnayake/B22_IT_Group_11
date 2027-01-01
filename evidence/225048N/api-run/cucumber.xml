@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="24.249" tests="19" skipped="0" failures="4" errors="0">
+<testcase classname="Admin Sales Management API" name="Create a sale within available stock" time="9.246">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "2".....passed
+Then the sales API status should be 201.....................................passed
+And the sales API message should be "Sale completed successfully"...........passed
+And the created admin sale should contain quantity 2 at unit price 25.00 and total 50.00.passed
+And the sales API test plant stock should be 8..............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Sell the entire available stock" time="1.341">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Cactus" with stock 4............................passed
+When I submit a sales API request with plant "fixture" and quantity "4".....passed
+Then the sales API status should be 201.....................................passed
+And the sales API message should be "Sale completed successfully"...........passed
+And the sales API test plant stock should be 0..............................passed
+And the sales API test plant should not appear in the in-stock list.........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject a request without plantId" time="0.424">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I submit a sales API request with plant "omitted" and quantity "2".....passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Validation failed".....................passed
+And the sales API field "plantId" should report "Plant is required".........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject a request without quantity" time="0.878">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "omitted".passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Validation failed".....................passed
+And the sales API field "quantity" should report "Quantity is required".....passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject zero quantity" time="1.061">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "0".....passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Validation failed".....................passed
+And the sales API field "quantity" should report "Quantity must be greater than 0".passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject decimal quantity" time="1.09">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "2.5"...passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Validation failed".....................passed
+And the sales API field "quantity" should report "Quantity must be a whole number".passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject quantity greater than stock" time="1.363">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "11"....passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Validation failed".....................passed
+And the sales API field "quantity" should report "Only 10 items available in stock".passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject a sale for a nonexistent plant" time="0.441">
+<failure type="java.lang.AssertionError" message="1 expectation failed.
+Expected status code &lt;404&gt; but was &lt;400&gt;.
+">
+<![CDATA[java.lang.AssertionError: 1 expectation failed.
+Expected status code <404> but was <400>.
+
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at org.codehaus.groovy.reflection.CachedConstructor.invoke(CachedConstructor.java:73)
+	at org.codehaus.groovy.runtime.callsite.ConstructorSite$ConstructorSiteNoUnwrapNoCoerce.callConstructor(ConstructorSite.java:108)
+	at org.codehaus.groovy.runtime.callsite.CallSiteArray.defaultCallConstructor(CallSiteArray.java:57)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:263)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:277)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:512)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure$validate$1.call(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:696)
+	at io.restassured.internal.ResponseSpecificationImpl.this$2$validateResponseIfRequired(ResponseSpecificationImpl.groovy)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.codehaus.groovy.runtime.callsite.PlainObjectMetaMethodSite.doInvoke(PlainObjectMetaMethodSite.java:43)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite$PogoCachedMethodSiteNoUnwrapNoCoerce.invoke(PogoMetaMethodSite.java:198)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite.callCurrent(PogoMetaMethodSite.java:62)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callCurrent(AbstractCallSite.java:185)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:135)
+	at io.restassured.specification.ResponseSpecification$statusCode$0.callCurrent(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:143)
+	at io.restassured.internal.ValidatableResponseOptionsImpl.statusCode(ValidatableResponseOptionsImpl.java:89)
+	at stepdefinitions.sales.SalesApiSteps.status(SalesApiSteps.java:92)
+	at ✽.the sales API status should be 404(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/SalesManagementAPI.feature:83)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I submit a sales API request with plant "missing-id" and quantity "1"..passed
+Then the sales API status should be 404.....................................failed
+And the sales API message should be "Plant not found".......................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject a sale when the plant is out of stock" time="0.97">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Bamboo" with stock 0............................passed
+When I submit a sales API request with plant "fixture" and quantity "1".....passed
+Then the sales API status should be 409.....................................passed
+And the sales API message should be "This plant is out of stock"............passed
+And the sales API test plant stock should be 0..............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject page size 101" time="0.302">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list with size 101...........................passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Size must be between 1 and 100"........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject request without authentication" time="0.944">
+<system-out><![CDATA[
+Given a "Guest" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "1".....passed
+Then the sales API status should be 401.....................................passed
+And the sales API message should be "Authentication required"...............passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject request using a Client token" time="1.109">
+<system-out><![CDATA[
+Given a "Client" role for sales API requests................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+When I submit a sales API request with plant "fixture" and quantity "1".....passed
+Then the sales API status should be 403.....................................passed
+And the sales API message should be "You do not have permission to access this resource".passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Find Admin sales using uppercase ADMIN" time="1.419">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+And the sales API test plant has an admin sale of 2 units...................passed
+And the sales API test plant has a client purchase of 1 units...............passed
+When I request the admin sales list searching for "ADMIN"...................passed
+Then the sales API status should be 200.....................................passed
+And the sales API message should be "Sales retrieved successfully"..........passed
+And all matching sales API records should be admin sales sorted newest first.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject a reversed sold date range" time="0.353">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list from "2026-11-20" to "2026-11-10".......passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "soldFrom must be on or before soldTo"..passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Delete a sale and restore plant stock" time="0.993">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+And a sales API test plant "Aloe Vera" with stock 10........................passed
+And the sales API test plant has an admin sale of 2 units...................passed
+And the sales API test plant stock should be 8..............................passed
+When I delete the prepared sale through the sales API.......................passed
+Then the sales API status should be 200.....................................passed
+And the sales API message should be "Sale deleted successfully".............passed
+And the deleted sales API response should not contain data..................passed
+And the sales API test plant stock should be 10.............................passed
+And the sales API test plant should not have any sale.......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Accept 29 February of a leap year - #1.1" time="0.314">
+<failure type="java.lang.AssertionError" message="1 expectation failed.
+Expected status code &lt;200&gt; but was &lt;500&gt;.
+">
+<![CDATA[java.lang.AssertionError: 1 expectation failed.
+Expected status code <200> but was <500>.
+
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at org.codehaus.groovy.reflection.CachedConstructor.invoke(CachedConstructor.java:73)
+	at org.codehaus.groovy.runtime.callsite.ConstructorSite$ConstructorSiteNoUnwrapNoCoerce.callConstructor(ConstructorSite.java:108)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:277)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:512)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure$validate$1.call(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:696)
+	at io.restassured.internal.ResponseSpecificationImpl.this$2$validateResponseIfRequired(ResponseSpecificationImpl.groovy)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.codehaus.groovy.runtime.callsite.PlainObjectMetaMethodSite.doInvoke(PlainObjectMetaMethodSite.java:43)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite$PogoCachedMethodSiteNoUnwrapNoCoerce.invoke(PogoMetaMethodSite.java:198)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite.callCurrent(PogoMetaMethodSite.java:62)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callCurrent(AbstractCallSite.java:185)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:135)
+	at io.restassured.specification.ResponseSpecification$statusCode$0.callCurrent(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:143)
+	at io.restassured.internal.ValidatableResponseOptionsImpl.statusCode(ValidatableResponseOptionsImpl.java:89)
+	at stepdefinitions.sales.SalesApiSteps.status(SalesApiSteps.java:92)
+	at ✽.the sales API status should be 200(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/SalesManagementAPI.feature:159)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list from "2024-02-29" to "2024-02-29".......passed
+Then the sales API status should be 200.....................................failed
+And the sales API message should be "Sales retrieved successfully"..........skipped
+And the sales API should return a valid paginated list......................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Accept 29 February of a leap year - #1.2" time="0.27">
+<failure type="java.lang.AssertionError" message="1 expectation failed.
+Expected status code &lt;200&gt; but was &lt;500&gt;.
+">
+<![CDATA[java.lang.AssertionError: 1 expectation failed.
+Expected status code <200> but was <500>.
+
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at org.codehaus.groovy.reflection.CachedConstructor.invoke(CachedConstructor.java:73)
+	at org.codehaus.groovy.runtime.callsite.ConstructorSite$ConstructorSiteNoUnwrapNoCoerce.callConstructor(ConstructorSite.java:108)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:277)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:512)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure$validate$1.call(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:696)
+	at io.restassured.internal.ResponseSpecificationImpl.this$2$validateResponseIfRequired(ResponseSpecificationImpl.groovy)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.codehaus.groovy.runtime.callsite.PlainObjectMetaMethodSite.doInvoke(PlainObjectMetaMethodSite.java:43)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite$PogoCachedMethodSiteNoUnwrapNoCoerce.invoke(PogoMetaMethodSite.java:198)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite.callCurrent(PogoMetaMethodSite.java:62)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callCurrent(AbstractCallSite.java:185)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:135)
+	at io.restassured.specification.ResponseSpecification$statusCode$0.callCurrent(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:143)
+	at io.restassured.internal.ValidatableResponseOptionsImpl.statusCode(ValidatableResponseOptionsImpl.java:89)
+	at stepdefinitions.sales.SalesApiSteps.status(SalesApiSteps.java:92)
+	at ✽.the sales API status should be 200(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/SalesManagementAPI.feature:159)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list from "2024-02-29" to "omitted"..........passed
+Then the sales API status should be 200.....................................failed
+And the sales API message should be "Sales retrieved successfully"..........skipped
+And the sales API should return a valid paginated list......................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Accept 29 February of a leap year - #1.3" time="0.332">
+<failure type="java.lang.AssertionError" message="1 expectation failed.
+Expected status code &lt;200&gt; but was &lt;500&gt;.
+">
+<![CDATA[java.lang.AssertionError: 1 expectation failed.
+Expected status code <200> but was <500>.
+
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at org.codehaus.groovy.reflection.CachedConstructor.invoke(CachedConstructor.java:73)
+	at org.codehaus.groovy.runtime.callsite.ConstructorSite$ConstructorSiteNoUnwrapNoCoerce.callConstructor(ConstructorSite.java:108)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:277)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:512)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure$validate$1.call(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:696)
+	at io.restassured.internal.ResponseSpecificationImpl.this$2$validateResponseIfRequired(ResponseSpecificationImpl.groovy)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.codehaus.groovy.runtime.callsite.PlainObjectMetaMethodSite.doInvoke(PlainObjectMetaMethodSite.java:43)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite$PogoCachedMethodSiteNoUnwrapNoCoerce.invoke(PogoMetaMethodSite.java:198)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite.callCurrent(PogoMetaMethodSite.java:62)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callCurrent(AbstractCallSite.java:185)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:135)
+	at io.restassured.specification.ResponseSpecification$statusCode$0.callCurrent(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:143)
+	at io.restassured.internal.ValidatableResponseOptionsImpl.statusCode(ValidatableResponseOptionsImpl.java:89)
+	at stepdefinitions.sales.SalesApiSteps.status(SalesApiSteps.java:92)
+	at ✽.the sales API status should be 200(file:///G:/B22_IT_Group_11/automation/src/test/resources/features/225048N/sales-management/SalesManagementAPI.feature:159)
+]]>
+</failure>
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list from "omitted" to "2024-02-29"..........passed
+Then the sales API status should be 200.....................................failed
+And the sales API message should be "Sales retrieved successfully"..........skipped
+And the sales API should return a valid paginated list......................skipped
+]]></system-out>
+</testcase>
+<testcase classname="Admin Sales Management API" name="Reject 29 February of a non-leap year" time="0.313">
+<system-out><![CDATA[
+Given a "Admin" role for sales API requests.................................passed
+When I request the admin sales list from "2024-02-29" to "2026-02-29".......passed
+Then the sales API status should be 400.....................................passed
+And the sales API message should be "Invalid value for parameter 'soldTo'"..passed
+]]></system-out>
+</testcase>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="6.618" tests="1" skipped="0" failures="1" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin cannot create a plant with zero price" time="6.397">
+<failure type="org.junit.ComparisonFailure" message="Invalid plant submission should not be accepted expected:&lt;/admin/plants[/add]&gt; but was:&lt;/admin/plants[]&gt;">
+<![CDATA[org.junit.ComparisonFailure: Invalid plant submission should not be accepted expected:</admin/plants[/add]> but was:</admin/plants[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at stepdefinitions.plants.management.AdminPlantUiSteps.verifyAddPlantValidationError(AdminPlantUiSteps.java:993)
+	at ✽.the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0"(file:///D:/QA%20automation/B22_IT_Group_11/automation/src/test/resources/features/225094B/plant-management/PlantManagementUI.feature:134)
+]]>
+</failure>
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+When the admin submits the Add Plant form with "unique" name, category 4, price "0" and quantity "10".passed
+Then the Add Plant form should reject the submission with error for "price" as "Price must be greater than 0".failed
+]]></system-out>
+</testcase>
+</testsuite>

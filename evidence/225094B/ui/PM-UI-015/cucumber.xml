@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="6.775" tests="1" skipped="0" failures="0" errors="0">
+<testcase classname="Admin Plant Management UI" name="Admin cannot delete a plant with existing sales records" time="6.523">
+<system-out><![CDATA[
+Given the admin is signed in for plant management UI........................passed
+And the existing UI sold plant has ID 14....................................passed
+When the admin attempts to delete the sold plant through the UI.............passed
+Then deletion of the sold plant should be rejected..........................passed
+]]></system-out>
+</testcase>
+</testsuite>
