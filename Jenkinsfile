@@ -102,6 +102,45 @@ echo Environment validation passed.
             }
         }
 
+        stage('Package Automation Artifact') {
+            when {
+                expression {
+                    currentBuild.currentResult == 'SUCCESS'
+                }
+            }
+            steps {
+                catchError(
+                    buildResult: 'FAILURE',
+                    stageResult: 'FAILURE',
+                    catchInterruptions: false,
+                    message: 'Automation artifact packaging or archiving failed; continuing to report publishing.'
+                ) {
+                    bat 'mvn -B -f automation\\pom.xml -DskipTests package test-jar'
+                    archiveArtifacts(
+                        artifacts: 'automation/target/plant-store-tests-1.0.0-tests.jar',
+                        fingerprint: true
+                    )
+                }
+            }
+        }
+
+        stage('Deployment') {
+            when {
+                allOf {
+                    expression {
+                        currentBuild.currentResult == 'SUCCESS'
+                    }
+                    expression {
+                        // Fail closed until shutdown and startup database effects are verified.
+                        false
+                    }
+                }
+            }
+            steps {
+                error('Deployment is disabled until safe application shutdown and database startup behavior are verified.')
+            }
+        }
+
         stage('Deployment Verification') {
             when {
                 expression {
