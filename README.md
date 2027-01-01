@@ -67,3 +67,12 @@ mvn -f automation/pom.xml test "-Dcucumber.filter.tags=@225081H and not @seeded 
 ```
 
 Use the [isolated runner](automation/run-plant-catalog.sh) for the full suite. An unfiltered Maven run includes `@writes` scenarios and can create a permanent purchase in the configured store.
+
+## Jenkins CI
+
+The `QA-Training-App-Automation` Jenkins job polls the GitHub
+`feature/jenkins-cicd` branch on the configured `H/5 * * * *` schedule
+(approximately every five minutes). When Jenkins detects a new commit, it
+automatically starts the pipeline to validate the environment, compile the
+automation tests, run the configured safe Cucumber subset, and publish the
+reports. If no changes are detected, the polling check does not start a build.
