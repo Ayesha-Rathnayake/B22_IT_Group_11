@@ -48,7 +48,7 @@ if errorlevel 1 (
     exit /b 1
 )
 mvn -version
-mvn -version 2>&1 | findstr /R /C:"Java version: 21\." >nul
+mvn -version 2>&1 | findstr /C:"Java version: 21" >nul
 if errorlevel 1 (
     echo Maven must run with Java 21. Check JAVA_HOME for the Jenkins agent.
     exit /b 1
