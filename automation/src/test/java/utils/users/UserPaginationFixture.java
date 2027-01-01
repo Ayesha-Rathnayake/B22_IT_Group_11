@@ -134,7 +134,7 @@ public class UserPaginationFixture {
                 "-u", "qa_user",
                 "--batch",
                 "--skip-column-names",
-                "qa_training_app",
+                System.getenv().getOrDefault("QA_DB_NAME", "qa_training_app"),
                 "-e", sql
         );
 

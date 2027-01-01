@@ -43,3 +43,4 @@ application-*.yaml
 # Operating system temporary files
 .DS_Store
 Thumbs.db
+automation/jenkins-report.py
