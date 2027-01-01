@@ -102,6 +102,38 @@ echo Environment validation passed.
             }
         }
 
+        stage('Deployment Verification') {
+            when {
+                expression {
+                    currentBuild.currentResult == 'SUCCESS'
+                }
+            }
+            steps {
+                bat '''
+@echo off
+setlocal
+
+set "HEALTH_FILE=%TEMP%\\qa-training-health-%BUILD_NUMBER%-%RANDOM%.json"
+curl.exe --fail --silent --show-error --location --max-time 10 --output "%HEALTH_FILE%" "http://localhost:8080/api/health"
+if errorlevel 1 (
+    echo The QA Training App health endpoint did not return a successful HTTP response.
+    if exist "%HEALTH_FILE%" del /Q "%HEALTH_FILE%" >nul 2>&1
+    exit /b 1
+)
+
+powershell.exe -NoProfile -Command "$ErrorActionPreference = 'Stop'; $health = Get-Content -LiteralPath $env:HEALTH_FILE -Raw | ConvertFrom-Json; if ($health.data.status -ne 'UP' -or $health.data.database -ne 'UP') { [Console]::Error.WriteLine('Health response must report status UP and database UP.'); exit 1 }"
+set "HEALTH_CHECK_RESULT=%ERRORLEVEL%"
+del /Q "%HEALTH_FILE%" >nul 2>&1
+if not "%HEALTH_CHECK_RESULT%"=="0" (
+    echo The QA Training App or its database is unhealthy.
+    exit /b 1
+)
+
+echo QA Training App and database are healthy.
+'''
+            }
+        }
+
         stage('Publish Test Reports') {
             steps {
                 junit(
