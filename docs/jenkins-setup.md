@@ -38,8 +38,10 @@ Restart Jenkins if the Plugin Manager requests it.
 3. Select **Git**, enter the repository URL, and configure Jenkins credentials
    in the SCM section if the repository is private. Do not put credentials in
    the Jenkinsfile.
-4. Set the branch to `*/feature/jenkins-cicd` for this branch, or configure a
-   Multibranch Pipeline to discover branches automatically.
+4. Set the branch to `*/feature/jenkins-cicd` while validating this feature
+   branch. To use `develop`, first merge the reviewed Jenkinsfile into that
+   branch, then configure the job to use `*/develop` or use a Multibranch
+   Pipeline.
 5. Set **Script Path** to `Jenkinsfile`, then save the job.
 
 The job must run on a Windows executor because the pipeline uses Jenkins's
@@ -76,6 +78,58 @@ test results view.
 Report publishing runs after a test failure. If tests did not start or Maven
 failed before Cucumber could write reports, Jenkins may have no Cucumber
 reports to display; inspect the console output for the earlier failure.
+
+## Artifact staging
+
+After the safe Cucumber tests succeed, Jenkins runs Maven packaging with
+`-DskipTests` so the Cucumber suite is not executed a second time. Maven's
+`test-jar` goal produces
+`automation/target/plant-store-tests-1.0.0-tests.jar`, which Jenkins archives
+with fingerprinting.
+
+This artifact contains the automation project's compiled test classes and
+test resources; it does not bundle dependency JARs and is not a standalone
+application. It is not the lecturer-provided QA Training App JAR, and
+`application.yml` is neither packaged nor archived. Artifact staging does not
+deploy or start/stop the application, or access/change the database. Packaging
+or archiving failure marks the build failed while allowing report publishing
+to continue.
+
+## Deployment status (intentionally disabled)
+
+The `Deployment` stage is a fail-closed placeholder. Its `when` condition is
+hard-disabled, so scheduled and manual builds skip it; it contains no commands
+to stop, replace, or start the application. The following `Deployment
+Verification` stage checks the already-running app only. Deployment is **not
+operational**.
+
+Do not enable deployment until all of the following have been reviewed:
+
+- The manually started Java process has a documented graceful shutdown method
+  or a deliberately configured process/service manager. Never stop Java by
+  process name; Jenkins itself runs on Java.
+- Static inspection of the exact application JAR and its external
+  configuration confirms whether startup migrations or seeders write to the
+  database. This behavior is currently unverified. Do not restart against a
+  data-bearing database until startup is proven to perform no writes. If
+  startup writes are inherent, deployment must use an approved disposable
+  database instead of the shared database.
+- A dedicated deployment directory outside the workspace (for example,
+  `C:\JenkinsDeploy\QA-Training-App`) is created and the Jenkins service
+  account has only the access it needs. Keep the lecturer-provided JAR and
+  `application.yml` outside GitHub and the repository; never print or archive
+  configuration contents or credentials.
+- The deployment procedure specifies the exact JAR version, preserves a
+  rollback copy, writes useful logs without exposing secrets, and checks both
+  application and database health after startup.
+- The Jenkins job targets `develop` only after the reviewed Jenkinsfile is
+  present on that branch. A manual approval gate must be added before any
+  deployment commands are enabled; SCM polling alone must not deploy.
+
+Until those conditions are met, run the existing CI stages only. The safe
+Cucumber tests run before any future deployment and therefore do not validate
+a replacement JAR; the post-deployment health check alone is not a substitute
+for testing the deployed application.
 
 ## Troubleshooting
 
