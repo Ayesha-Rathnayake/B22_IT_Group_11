@@ -83,9 +83,15 @@ reports to display; inspect the console output for the earlier failure.
 
 After the safe Cucumber tests succeed, Jenkins runs Maven packaging with
 `-DskipTests` so the Cucumber suite is not executed a second time. Maven's
-`test-jar` goal produces
+fully qualified Maven Jar Plugin `test-jar` goal produces
 `automation/target/plant-store-tests-1.0.0-tests.jar`, which Jenkins archives
 with fingerprinting.
+
+The package command is:
+
+```bat
+mvn -B -f automation\pom.xml -DskipTests package org.apache.maven.plugins:maven-jar-plugin:test-jar
+```
 
 This artifact contains the automation project's compiled test classes and
 test resources; it does not bundle dependency JARs and is not a standalone

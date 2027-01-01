@@ -115,7 +115,7 @@ echo Environment validation passed.
                     catchInterruptions: false,
                     message: 'Automation artifact packaging or archiving failed; continuing to report publishing.'
                 ) {
-                    bat 'mvn -B -f automation\\pom.xml -DskipTests package test-jar'
+                    bat 'mvn -B -f automation\\pom.xml -DskipTests package org.apache.maven.plugins:maven-jar-plugin:test-jar'
                     archiveArtifacts(
                         artifacts: 'automation/target/plant-store-tests-1.0.0-tests.jar',
                         fingerprint: true
