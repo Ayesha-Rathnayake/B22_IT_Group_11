@@ -12,6 +12,7 @@ public class PlantBrowser {
 
     @Before("@ui")
     public void start() {
+        System.setProperty("webdriver.chrome.driver", "C:\\JenkinsTools\\chromedriver.exe");
         ChromeOptions options = new ChromeOptions().addArguments("--window-size=1440,1050");
         if (Boolean.parseBoolean(System.getProperty("headless", "true"))) {
             options.addArguments("--headless=new");
